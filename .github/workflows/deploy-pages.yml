@@ -1,0 +1,77 @@
+name: Deploy KRX Pulse to GitHub Pages
+
+# ============================================================================
+# GitHub Pages 무료 배포 워크플로우
+# - `push` (프론트엔드 또는 데이터 변경 시)
+# - `workflow_run` (`KRX Pulse Snapshot Batch` Cron이 GITHUB_TOKEN으로 커밋한 직후에도 자동 트리거!)
+# - `workflow_dispatch` (수동 즉시 배포)
+#
+# 활성화 방법: GitHub 저장소 -> Settings -> Pages -> Build and deployment -> Source를
+#              "GitHub Actions" 로 변경하면 추가 설정 없이 즉시 배포됩니다.
+# ============================================================================
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_run:
+    workflows: ["KRX Pulse Snapshot Batch"]
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "krx-pulse-pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build Vite SPA & Deploy to GitHub Pages
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout latest main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "web/package-lock.json"
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install & build frontend bundle
+        working-directory: web
+        env:
+          # configure-pages가 커스텀 도메인("/")과 프로젝트 서브경로("/repo-name/")를 자동 판별합니다.
+          VITE_BASE_PATH: "${{ steps.pages.outputs.base_path }}/"
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "web/dist"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
