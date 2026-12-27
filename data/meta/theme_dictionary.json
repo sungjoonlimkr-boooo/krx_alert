@@ -1,9 +1,342 @@
 {
-  "generated_at": "2026-12-27T00:27:30+09:00",
+  "generated_at": "2026-12-28T03:24:42+09:00",
   "industry_count": 79,
   "theme_count": 264,
   "ticker_count": 4453,
   "tickers": {
+    "005380": {
+      "name": "현대차",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "피지컬 AI/휴머노이드 로봇",
+        "자동차 대표주",
+        "자율주행차",
+        "UAM(도심항공모빌리티)",
+        "전기차(충전소/충전기)",
+        "메타버스(Metaverse)",
+        "밸류업(24년 기업가치 제고계획 발표)",
+        "수소에너지(수소차/연료전지 등)",
+        "전기차",
+        "코리아 밸류업 지수(Korea Value-up Index)",
+        "폐배터리"
+      ]
+    },
+    "005385": {
+      "name": "현대차우",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": []
+    },
+    "005389": {
+      "name": "현대차3우B",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": []
+    },
+    "000270": {
+      "name": "기아",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "피지컬 AI/휴머노이드 로봇",
+        "자동차 대표주",
+        "자율주행차",
+        "전기차(충전소/충전기)",
+        "방위산업/전쟁 및 테러",
+        "밸류업(24년 기업가치 제고계획 발표)",
+        "수소에너지(수소차/연료전지 등)",
+        "전기차",
+        "코리아 밸류업 지수(Korea Value-up Index)"
+      ]
+    },
+    "005387": {
+      "name": "현대차2우B",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": []
+    },
+    "003620": {
+      "name": "KG모빌리티",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "자동차 대표주",
+        "자율주행차",
+        "전기차"
+      ]
+    },
+    "151860": {
+      "name": "KG에코솔루션",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": []
+    },
+    "381970": {
+      "name": "KG모빌리티플랫폼",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "렌터카",
+        "코리아 밸류업 지수(Korea Value-up Index)"
+      ]
+    },
+    "067990": {
+      "name": "도이치모터스",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": []
+    },
+    "001390": {
+      "name": "KG케미칼",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "비료",
+        "농업",
+        "밸류업(25년 기업가치 제고계획 발표)",
+        "수자원(양적/질적 개선)",
+        "2차전지",
+        "2차전지(소재/부품)",
+        "요소수"
+      ]
+    },
+    "000040": {
+      "name": "다이나맥",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": []
+    },
+    "900140": {
+      "name": "엘브이엠씨홀딩스",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "지주사"
+      ]
+    },
+    "066910": {
+      "name": "손오공",
+      "official_sector": "자동차",
+      "official_sector_code": "273",
+      "themes": [
+        "게임",
+        "엔젤산업",
+        "캐릭터상품"
+      ]
+    },
+    "066570": {
+      "name": "LG전자",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "무선충전기술",
+        "지능형로봇/인공지능(AI)",
+        "IT 대표주",
+        "피지컬 AI/휴머노이드 로봇",
+        "스마트홈(홈네트워크)",
+        "자율주행차",
+        "제습기",
+        "가상현실(VR)",
+        "마이크로 LED",
+        "OLED(유기 발광 다이오드)",
+        "LED",
+        "공기청정기",
+        "밸류업(24년 기업가치 제고계획 발표)",
+        "전기차",
+        "5G(5세대 이동통신)",
+        "전력저장장치(ESS)",
+        "냉각시스템(액침냉각 등)"
+      ]
+    },
+    "066575": {
+      "name": "LG전자우",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": []
+    },
+    "032750": {
+      "name": "삼진",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": []
+    },
+    "084730": {
+      "name": "팅크웨어",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "자율주행차",
+        "증강현실(AR)"
+      ]
+    },
+    "092600": {
+      "name": "앤씨앤",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "자율주행차",
+        "CCTV＆DVR",
+        "보안주(물리)",
+        "뉴로모픽 반도체",
+        "시스템반도체"
+      ]
+    },
+    "032540": {
+      "name": "TJ미디어",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "엔터테인먼트",
+        "모바일콘텐츠(스마트폰/태블릿PC)"
+      ]
+    },
+    "078890": {
+      "name": "가온그룹",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "음성인식",
+        "통신장비",
+        "증강현실(AR)"
+      ]
+    },
+    "042600": {
+      "name": "새로닉스",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "태양광에너지",
+        "2차전지"
+      ]
+    },
+    "038950": {
+      "name": "파인디지털",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "자율주행차",
+        "음성인식"
+      ]
+    },
+    "297570": {
+      "name": "아틀라스링크",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "쿠팡(coupang)"
+      ]
+    },
+    "115160": {
+      "name": "휴맥스",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "전기차(충전소/충전기)",
+        "전기차"
+      ]
+    },
+    "008700": {
+      "name": "아남전자",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": []
+    },
+    "089850": {
+      "name": "유비벨록스",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "마이데이터",
+        "스마트카(SMART CAR)",
+        "삼성페이",
+        "모바일솔루션(스마트폰)",
+        "유심(USIM)"
+      ]
+    },
+    "009140": {
+      "name": "케이아이이",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": []
+    },
+    "175140": {
+      "name": "아고스",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "방위산업/전쟁 및 테러",
+        "드론(Drone)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "154040": {
+      "name": "다산솔루에타",
+      "official_sector": "전자제품",
+      "official_sector_code": "307",
+      "themes": [
+        "스마트폰",
+        "전자파",
+        "그래핀"
+      ]
+    },
+    "017670": {
+      "name": "SK텔레콤",
+      "official_sector": "무선통신서비스",
+      "official_sector_code": "333",
+      "themes": [
+        "통신",
+        "스마트홈(홈네트워크)",
+        "자율주행차",
+        "클라우드 컴퓨팅",
+        "UAM(도심항공모빌리티)",
+        "데이터센터",
+        "블록체인",
+        "밸류업(24년 기업가치 제고계획 발표)",
+        "5G(5세대 이동통신)",
+        "코리아 밸류업 지수(Korea Value-up Index)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "065530": {
+      "name": "와이어블",
+      "official_sector": "무선통신서비스",
+      "official_sector_code": "333",
+      "themes": [
+        "철도",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "032640": {
+      "name": "LG유플러스",
+      "official_sector": "무선통신서비스",
+      "official_sector_code": "333",
+      "themes": [
+        "통신",
+        "스마트홈(홈네트워크)",
+        "UAM(도심항공모빌리티)",
+        "데이터센터",
+        "전기차(충전소/충전기)",
+        "메타버스(Metaverse)",
+        "밸류업(24년 기업가치 제고계획 발표)",
+        "5G(5세대 이동통신)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "006490": {
+      "name": "프리티",
+      "official_sector": "무선통신서비스",
+      "official_sector_code": "333",
+      "themes": [
+        "스마트그리드(지능형전력망)",
+        "화장품",
+        "탈모 치료"
+      ]
+    },
     "027360": {
       "name": "아주IB투자",
       "official_sector": "창업투자",
@@ -83,8 +416,8 @@
       "official_sector": "창업투자",
       "official_sector_code": "277",
       "themes": [
-        "창투사",
-        "딥페이크(deepfake)"
+        "딥페이크(deepfake)",
+        "창투사"
       ]
     },
     "027830": {
@@ -726,339 +1059,6 @@
         "퓨리오사AI"
       ]
     },
-    "066570": {
-      "name": "LG전자",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "무선충전기술",
-        "IT 대표주",
-        "피지컬 AI/휴머노이드 로봇",
-        "스마트홈(홈네트워크)",
-        "자율주행차",
-        "제습기",
-        "가상현실(VR)",
-        "마이크로 LED",
-        "OLED(유기 발광 다이오드)",
-        "LED",
-        "공기청정기",
-        "밸류업(24년 기업가치 제고계획 발표)",
-        "전기차",
-        "5G(5세대 이동통신)",
-        "전력저장장치(ESS)",
-        "냉각시스템(액침냉각 등)"
-      ]
-    },
-    "066575": {
-      "name": "LG전자우",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": []
-    },
-    "032750": {
-      "name": "삼진",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": []
-    },
-    "084730": {
-      "name": "팅크웨어",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "자율주행차",
-        "증강현실(AR)"
-      ]
-    },
-    "092600": {
-      "name": "앤씨앤",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "자율주행차",
-        "CCTV＆DVR",
-        "보안주(물리)",
-        "뉴로모픽 반도체",
-        "시스템반도체"
-      ]
-    },
-    "032540": {
-      "name": "TJ미디어",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "엔터테인먼트",
-        "모바일콘텐츠(스마트폰/태블릿PC)"
-      ]
-    },
-    "078890": {
-      "name": "가온그룹",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "음성인식",
-        "통신장비",
-        "증강현실(AR)"
-      ]
-    },
-    "042600": {
-      "name": "새로닉스",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "태양광에너지",
-        "2차전지"
-      ]
-    },
-    "038950": {
-      "name": "파인디지털",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "자율주행차",
-        "음성인식"
-      ]
-    },
-    "297570": {
-      "name": "아틀라스링크",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "쿠팡(coupang)"
-      ]
-    },
-    "115160": {
-      "name": "휴맥스",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "전기차(충전소/충전기)",
-        "전기차"
-      ]
-    },
-    "008700": {
-      "name": "아남전자",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": []
-    },
-    "089850": {
-      "name": "유비벨록스",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "마이데이터",
-        "스마트카(SMART CAR)",
-        "삼성페이",
-        "모바일솔루션(스마트폰)",
-        "유심(USIM)"
-      ]
-    },
-    "009140": {
-      "name": "케이아이이",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": []
-    },
-    "175140": {
-      "name": "아고스",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "방위산업/전쟁 및 테러",
-        "드론(Drone)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "154040": {
-      "name": "다산솔루에타",
-      "official_sector": "전자제품",
-      "official_sector_code": "307",
-      "themes": [
-        "스마트폰",
-        "전자파",
-        "그래핀"
-      ]
-    },
-    "005380": {
-      "name": "현대차",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "피지컬 AI/휴머노이드 로봇",
-        "자동차 대표주",
-        "자율주행차",
-        "UAM(도심항공모빌리티)",
-        "전기차(충전소/충전기)",
-        "메타버스(Metaverse)",
-        "밸류업(24년 기업가치 제고계획 발표)",
-        "수소에너지(수소차/연료전지 등)",
-        "전기차",
-        "코리아 밸류업 지수(Korea Value-up Index)",
-        "폐배터리"
-      ]
-    },
-    "005385": {
-      "name": "현대차우",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": []
-    },
-    "005389": {
-      "name": "현대차3우B",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": []
-    },
-    "000270": {
-      "name": "기아",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "피지컬 AI/휴머노이드 로봇",
-        "자동차 대표주",
-        "자율주행차",
-        "전기차(충전소/충전기)",
-        "방위산업/전쟁 및 테러",
-        "밸류업(24년 기업가치 제고계획 발표)",
-        "수소에너지(수소차/연료전지 등)",
-        "전기차",
-        "코리아 밸류업 지수(Korea Value-up Index)"
-      ]
-    },
-    "005387": {
-      "name": "현대차2우B",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": []
-    },
-    "003620": {
-      "name": "KG모빌리티",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "자동차 대표주",
-        "자율주행차",
-        "전기차"
-      ]
-    },
-    "151860": {
-      "name": "KG에코솔루션",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": []
-    },
-    "381970": {
-      "name": "KG모빌리티플랫폼",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "렌터카",
-        "코리아 밸류업 지수(Korea Value-up Index)"
-      ]
-    },
-    "067990": {
-      "name": "도이치모터스",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": []
-    },
-    "001390": {
-      "name": "KG케미칼",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "비료",
-        "농업",
-        "밸류업(25년 기업가치 제고계획 발표)",
-        "수자원(양적/질적 개선)",
-        "2차전지",
-        "2차전지(소재/부품)",
-        "요소수"
-      ]
-    },
-    "000040": {
-      "name": "다이나맥",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": []
-    },
-    "900140": {
-      "name": "엘브이엠씨홀딩스",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "지주사"
-      ]
-    },
-    "066910": {
-      "name": "손오공",
-      "official_sector": "자동차",
-      "official_sector_code": "273",
-      "themes": [
-        "게임",
-        "엔젤산업",
-        "캐릭터상품"
-      ]
-    },
-    "017670": {
-      "name": "SK텔레콤",
-      "official_sector": "무선통신서비스",
-      "official_sector_code": "333",
-      "themes": [
-        "통신",
-        "스마트홈(홈네트워크)",
-        "자율주행차",
-        "클라우드 컴퓨팅",
-        "UAM(도심항공모빌리티)",
-        "데이터센터",
-        "블록체인",
-        "밸류업(24년 기업가치 제고계획 발표)",
-        "5G(5세대 이동통신)",
-        "코리아 밸류업 지수(Korea Value-up Index)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "065530": {
-      "name": "와이어블",
-      "official_sector": "무선통신서비스",
-      "official_sector_code": "333",
-      "themes": [
-        "철도",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "032640": {
-      "name": "LG유플러스",
-      "official_sector": "무선통신서비스",
-      "official_sector_code": "333",
-      "themes": [
-        "통신",
-        "스마트홈(홈네트워크)",
-        "UAM(도심항공모빌리티)",
-        "데이터센터",
-        "전기차(충전소/충전기)",
-        "메타버스(Metaverse)",
-        "밸류업(24년 기업가치 제고계획 발표)",
-        "5G(5세대 이동통신)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "006490": {
-      "name": "프리티",
-      "official_sector": "무선통신서비스",
-      "official_sector_code": "333",
-      "themes": [
-        "스마트그리드(지능형전력망)",
-        "화장품",
-        "탈모 치료"
-      ]
-    },
     "296520": {
       "name": "가이아코퍼레이션",
       "official_sector": "레저용장비와제품",
@@ -1267,6 +1267,845 @@
       "official_sector": "항공화물운송과물류",
       "official_sector_code": "326",
       "themes": []
+    },
+    "004590": {
+      "name": "한국가구",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": []
+    },
+    "900120": {
+      "name": "씨엑스아이",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": [
+        "국내 상장 중국기업"
+      ]
+    },
+    "250000": {
+      "name": "보라티알",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": [
+        "日제품 불매운동(수혜)",
+        "음식료업종"
+      ]
+    },
+    "006880": {
+      "name": "신송홀딩스",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": [
+        "콩/대두",
+        "지주사",
+        "음식료업종"
+      ]
+    },
+    "227840": {
+      "name": "현대코퍼레이션홀딩스",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": []
+    },
+    "223310": {
+      "name": "한국첨단솔루션",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": [
+        "건강기능식품",
+        "드론(Drone)",
+        "스테이블코인",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "051500": {
+      "name": "CJ프레시웨이",
+      "official_sector": "식품과기본식료품소매",
+      "official_sector_code": "302",
+      "themes": [
+        "음식료업종"
+      ]
+    },
+    "102370": {
+      "name": "케이옥션",
+      "official_sector": "다각화된소비자서비스",
+      "official_sector_code": "339",
+      "themes": [
+        "STO(토큰증권 발행)"
+      ]
+    },
+    "080010": {
+      "name": "이상네트웍스",
+      "official_sector": "다각화된소비자서비스",
+      "official_sector_code": "339",
+      "themes": [
+        "니켈"
+      ]
+    },
+    "063170": {
+      "name": "서울옥션",
+      "official_sector": "다각화된소비자서비스",
+      "official_sector_code": "339",
+      "themes": [
+        "STO(토큰증권 발행)",
+        "NFT(대체불가토큰)"
+      ]
+    },
+    "347860": {
+      "name": "알체라",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "딥페이크(deepfake)",
+        "지능형로봇/인공지능(AI)",
+        "바이오인식(생체인식)",
+        "메타버스(Metaverse)"
+      ]
+    },
+    "418620": {
+      "name": "E8",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "가상현실(VR)"
+      ]
+    },
+    "263860": {
+      "name": "지니언스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)"
+      ]
+    },
+    "475040": {
+      "name": "스트라드비젼",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "자율주행차"
+      ]
+    },
+    "150900": {
+      "name": "파수AI",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "마이데이터",
+        "딥페이크(deepfake)",
+        "재택근무/스마트워크",
+        "블록체인",
+        "보안주(정보)",
+        "밸류업(25년 기업가치 제고계획 발표)"
+      ]
+    },
+    "0147B0": {
+      "name": "래블업",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "2026 하반기 신규상장"
+      ]
+    },
+    "290270": {
+      "name": "휴네시온",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "재택근무/스마트워크",
+        "클라우드 컴퓨팅",
+        "보안주(정보)"
+      ]
+    },
+    "290090": {
+      "name": "트윔",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "스마트팩토리(스마트공장)"
+      ]
+    },
+    "411080": {
+      "name": "샌즈랩",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "딥페이크(deepfake)",
+        "보안주(정보)"
+      ]
+    },
+    "136540": {
+      "name": "윈스테크넷",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "키오스크(KIOSK)",
+        "보안주(정보)"
+      ]
+    },
+    "0091L0": {
+      "name": "엔키화이트햇",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "2026 하반기 신규상장",
+        "보안주(정보)"
+      ]
+    },
+    "047560": {
+      "name": "이스트소프트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "딥페이크(deepfake)",
+        "보안주(정보)",
+        "모바일게임(스마트폰)",
+        "게임",
+        "핀테크(FinTech)"
+      ]
+    },
+    "434480": {
+      "name": "모니터랩",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)"
+      ]
+    },
+    "258790": {
+      "name": "소프트캠프",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "재택근무/스마트워크",
+        "보안주(정보)"
+      ]
+    },
+    "275630": {
+      "name": "에스에스알",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)"
+      ]
+    },
+    "331740": {
+      "name": "아우토크립트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "자율주행차",
+        "보안주(정보)"
+      ]
+    },
+    "100030": {
+      "name": "인지소프트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "모바일솔루션(스마트폰)",
+        "인터넷은행"
+      ]
+    },
+    "158430": {
+      "name": "아톤",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "마이데이터",
+        "STO(토큰증권 발행)",
+        "보안주(정보)",
+        "NFT(대체불가토큰)",
+        "핀테크(FinTech)",
+        "스테이블코인",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "050960": {
+      "name": "수산아이앤티",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)"
+      ]
+    },
+    "446840": {
+      "name": "지슨",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(물리)"
+      ]
+    },
+    "197140": {
+      "name": "디지캡",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "딥페이크(deepfake)",
+        "보안주(정보)"
+      ]
+    },
+    "340810": {
+      "name": "시선AI",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "딥페이크(deepfake)",
+        "지능형로봇/인공지능(AI)",
+        "바이오인식(생체인식)",
+        "보안주(물리)",
+        "의료AI"
+      ]
+    },
+    "009810": {
+      "name": "MDS스피어",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "290560": {
+      "name": "파라택시스이더리움",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)",
+        "가상화폐(비트코인 등)"
+      ]
+    },
+    "099390": {
+      "name": "브레인즈컴퍼니",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "지능형로봇/인공지능(AI)",
+        "모바일솔루션(스마트폰)"
+      ]
+    },
+    "301300": {
+      "name": "바이브컴퍼니",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "지능형로봇/인공지능(AI)"
+      ]
+    },
+    "030520": {
+      "name": "한컴",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "클라우드 컴퓨팅",
+        "우주항공산업(누리호/인공위성 등)",
+        "모바일콘텐츠(스마트폰/태블릿PC)"
+      ]
+    },
+    "192250": {
+      "name": "케이사인",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "클라우드 컴퓨팅",
+        "삼성페이",
+        "블록체인",
+        "보안주(정보)"
+      ]
+    },
+    "402030": {
+      "name": "코난테크놀로지",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "지능형로봇/인공지능(AI)"
+      ]
+    },
+    "058970": {
+      "name": "엠로",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "클라우드 컴퓨팅",
+        "모바일솔루션(스마트폰)"
+      ]
+    },
+    "298830": {
+      "name": "슈어소프트테크",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "피지컬 AI/휴머노이드 로봇",
+        "자율주행차"
+      ]
+    },
+    "131090": {
+      "name": "시큐브",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "바이오인식(생체인식)",
+        "블록체인",
+        "보안주(정보)",
+        "인터넷은행",
+        "핀테크(FinTech)"
+      ]
+    },
+    "220180": {
+      "name": "폴라리스AI핸디",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "클라우드 컴퓨팅"
+      ]
+    },
+    "075130": {
+      "name": "플랜티넷",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "딥페이크(deepfake)",
+        "창투사",
+        "보안주(정보)",
+        "모바일콘텐츠(스마트폰/태블릿PC)"
+      ]
+    },
+    "053800": {
+      "name": "안랩",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "클라우드 컴퓨팅",
+        "보안주(정보)"
+      ]
+    },
+    "148780": {
+      "name": "비큐AI",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)"
+      ]
+    },
+    "419120": {
+      "name": "산돌",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)"
+      ]
+    },
+    "219420": {
+      "name": "링크제니시스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "스마트팩토리(스마트공장)"
+      ]
+    },
+    "078000": {
+      "name": "텔코웨어",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "모바일솔루션(스마트폰)",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "060850": {
+      "name": "영림원소프트랩",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "재택근무/스마트워크",
+        "클라우드 컴퓨팅"
+      ]
+    },
+    "053980": {
+      "name": "오상자이엘",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "SI(시스템통합)",
+        "화장품",
+        "코로나19(진단/치료제/백신 개발 등)",
+        "코로나19(진단키트)"
+      ]
+    },
+    "300120": {
+      "name": "라온피플",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "골프",
+        "카메라모듈/부품"
+      ]
+    },
+    "065370": {
+      "name": "위세아이텍",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "모바일솔루션(스마트폰)",
+        "메타버스(Metaverse)"
+      ]
+    },
+    "139670": {
+      "name": "키네마스터",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "모바일솔루션(스마트폰)"
+      ]
+    },
+    "291810": {
+      "name": "핀텔",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "보안주(정보)"
+      ]
+    },
+    "418250": {
+      "name": "시큐레터",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "288980": {
+      "name": "모아데이타",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "276040": {
+      "name": "스코넥",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "495810": {
+      "name": "유비씨",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "042510": {
+      "name": "라온시큐어",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "딥페이크(deepfake)",
+        "바이오인식(생체인식)",
+        "삼성페이",
+        "블록체인",
+        "보안주(정보)",
+        "인터넷은행",
+        "핀테크(FinTech)",
+        "스테이블코인",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "016670": {
+      "name": "디모아",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "증강현실(AR)"
+      ]
+    },
+    "0203K0": {
+      "name": "송우인포텍",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "079970": {
+      "name": "투비소프트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "189690": {
+      "name": "포시에스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "재택근무/스마트워크",
+        "클라우드 컴퓨팅",
+        "모바일콘텐츠(스마트폰/태블릿PC)"
+      ]
+    },
+    "477850": {
+      "name": "마키나락스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "피지컬 AI/휴머노이드 로봇"
+      ]
+    },
+    "420610": {
+      "name": "인텔리빅스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "피지컬 AI/휴머노이드 로봇",
+        "2026 하반기 신규상장",
+        "보안주(물리)"
+      ]
+    },
+    "153460": {
+      "name": "네이블",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "모바일솔루션(스마트폰)",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "296640": {
+      "name": "이노에이엑스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": []
+    },
+    "438700": {
+      "name": "버넥트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "메타버스(Metaverse)",
+        "증강현실(AR)"
+      ]
+    },
+    "466410": {
+      "name": "사이냅소프트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)"
+      ]
+    },
+    "430690": {
+      "name": "한싹",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)"
+      ]
+    },
+    "274400": {
+      "name": "이노시뮬레이션",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "가상현실(VR)",
+        "방위산업/전쟁 및 테러",
+        "증강현실(AR)"
+      ]
+    },
+    "039310": {
+      "name": "세중",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "여행"
+      ]
+    },
+    "417860": {
+      "name": "오브젠",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)"
+      ]
+    },
+    "250060": {
+      "name": "모비스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "초전도체",
+        "핵융합에너지"
+      ]
+    },
+    "086960": {
+      "name": "MDS테크",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "피지컬 AI/휴머노이드 로봇",
+        "스마트카(SMART CAR)",
+        "자율주행차",
+        "데이터센터",
+        "모바일솔루션(스마트폰)",
+        "스마트팩토리(스마트공장)"
+      ]
+    },
+    "131370": {
+      "name": "알서포트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "재택근무/스마트워크",
+        "인터넷은행",
+        "카카오뱅크(kakao BANK)",
+        "원격진료/비대면진료(U-Healthcare)"
+      ]
+    },
+    "049470": {
+      "name": "비트플래닛",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "클라우드 컴퓨팅",
+        "SI(시스템통합)",
+        "보안주(정보)",
+        "가상화폐(비트코인 등)",
+        "교육/온라인 교육"
+      ]
+    },
+    "096250": {
+      "name": "와이즈넛",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "지능형로봇/인공지능(AI)",
+        "퓨리오사AI"
+      ]
+    },
+    "352910": {
+      "name": "오비고",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "스마트카(SMART CAR)",
+        "자율주행차"
+      ]
+    },
+    "088340": {
+      "name": "유라클",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "STO(토큰증권 발행)",
+        "모바일솔루션(스마트폰)",
+        "퓨리오사AI",
+        "지역화폐"
+      ]
+    },
+    "205100": {
+      "name": "엑셈",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "지능형로봇/인공지능(AI)",
+        "클라우드 컴퓨팅",
+        "인터넷은행",
+        "카카오뱅크(kakao BANK)"
+      ]
+    },
+    "053580": {
+      "name": "웹케시",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "핀테크(FinTech)",
+        "지역화폐"
+      ]
+    },
+    "450520": {
+      "name": "인스웨이브",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "AI 챗봇(챗GPT 등)"
+      ]
+    },
+    "184230": {
+      "name": "SGA솔루션즈",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "클라우드 컴퓨팅",
+        "SI(시스템통합)",
+        "블록체인",
+        "보안주(정보)",
+        "가상화폐(비트코인 등)",
+        "핀테크(FinTech)"
+      ]
+    },
+    "053350": {
+      "name": "이니텍",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "블록체인",
+        "보안주(정보)",
+        "인터넷은행",
+        "카카오뱅크(kakao BANK)",
+        "핀테크(FinTech)"
+      ]
+    },
+    "208350": {
+      "name": "지란지교시큐리티",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)"
+      ]
+    },
+    "356680": {
+      "name": "엑스게이트",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "보안주(정보)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "0161M0": {
+      "name": "네오사피엔스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "2026 하반기 신규상장"
+      ]
+    },
+    "480200": {
+      "name": "인터엑스",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "2026 하반기 신규상장",
+        "스마트팩토리(스마트공장)"
+      ]
+    },
+    "0012G0": {
+      "name": "다비오",
+      "official_sector": "소프트웨어",
+      "official_sector_code": "287",
+      "themes": [
+        "지능형로봇/인공지능(AI)",
+        "2026 하반기 신규상장"
+      ]
     },
     "0158J0": {
       "name": "제논",
@@ -2461,89 +3300,6 @@
       "official_sector_code": "267",
       "themes": []
     },
-    "004590": {
-      "name": "한국가구",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": []
-    },
-    "900120": {
-      "name": "씨엑스아이",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": [
-        "국내 상장 중국기업"
-      ]
-    },
-    "250000": {
-      "name": "보라티알",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": [
-        "日제품 불매운동(수혜)",
-        "음식료업종"
-      ]
-    },
-    "006880": {
-      "name": "신송홀딩스",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": [
-        "콩/대두",
-        "지주사",
-        "음식료업종"
-      ]
-    },
-    "227840": {
-      "name": "현대코퍼레이션홀딩스",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": []
-    },
-    "223310": {
-      "name": "한국첨단솔루션",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": [
-        "건강기능식품",
-        "드론(Drone)",
-        "스테이블코인",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "051500": {
-      "name": "CJ프레시웨이",
-      "official_sector": "식품과기본식료품소매",
-      "official_sector_code": "302",
-      "themes": [
-        "음식료업종"
-      ]
-    },
-    "102370": {
-      "name": "케이옥션",
-      "official_sector": "다각화된소비자서비스",
-      "official_sector_code": "339",
-      "themes": [
-        "STO(토큰증권 발행)"
-      ]
-    },
-    "080010": {
-      "name": "이상네트웍스",
-      "official_sector": "다각화된소비자서비스",
-      "official_sector_code": "339",
-      "themes": [
-        "니켈"
-      ]
-    },
-    "063170": {
-      "name": "서울옥션",
-      "official_sector": "다각화된소비자서비스",
-      "official_sector_code": "339",
-      "themes": [
-        "STO(토큰증권 발행)",
-        "NFT(대체불가토큰)"
-      ]
-    },
     "204620": {
       "name": "글로벌텍스프리",
       "official_sector": "기타금융",
@@ -2576,8 +3332,8 @@
       "official_sector": "기타금융",
       "official_sector_code": "319",
       "themes": [
-        "지주사",
         "도시가스",
+        "지주사",
         "겨울"
       ]
     },
@@ -2592,762 +3348,6 @@
       "official_sector": "기타금융",
       "official_sector_code": "319",
       "themes": []
-    },
-    "347860": {
-      "name": "알체라",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "딥페이크(deepfake)",
-        "바이오인식(생체인식)",
-        "메타버스(Metaverse)"
-      ]
-    },
-    "418620": {
-      "name": "E8",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "가상현실(VR)"
-      ]
-    },
-    "263860": {
-      "name": "지니언스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)"
-      ]
-    },
-    "475040": {
-      "name": "스트라드비젼",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "자율주행차"
-      ]
-    },
-    "150900": {
-      "name": "파수AI",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "마이데이터",
-        "딥페이크(deepfake)",
-        "재택근무/스마트워크",
-        "블록체인",
-        "보안주(정보)",
-        "밸류업(25년 기업가치 제고계획 발표)"
-      ]
-    },
-    "0147B0": {
-      "name": "래블업",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "2026 하반기 신규상장"
-      ]
-    },
-    "290270": {
-      "name": "휴네시온",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "재택근무/스마트워크",
-        "클라우드 컴퓨팅",
-        "보안주(정보)"
-      ]
-    },
-    "290090": {
-      "name": "트윔",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "스마트팩토리(스마트공장)"
-      ]
-    },
-    "411080": {
-      "name": "샌즈랩",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "딥페이크(deepfake)",
-        "보안주(정보)"
-      ]
-    },
-    "136540": {
-      "name": "윈스테크넷",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "키오스크(KIOSK)",
-        "보안주(정보)"
-      ]
-    },
-    "0091L0": {
-      "name": "엔키화이트햇",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "2026 하반기 신규상장",
-        "보안주(정보)"
-      ]
-    },
-    "047560": {
-      "name": "이스트소프트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "딥페이크(deepfake)",
-        "보안주(정보)",
-        "모바일게임(스마트폰)",
-        "게임",
-        "핀테크(FinTech)"
-      ]
-    },
-    "434480": {
-      "name": "모니터랩",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)"
-      ]
-    },
-    "258790": {
-      "name": "소프트캠프",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "재택근무/스마트워크",
-        "보안주(정보)"
-      ]
-    },
-    "275630": {
-      "name": "에스에스알",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)"
-      ]
-    },
-    "331740": {
-      "name": "아우토크립트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "자율주행차",
-        "보안주(정보)"
-      ]
-    },
-    "100030": {
-      "name": "인지소프트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "모바일솔루션(스마트폰)",
-        "인터넷은행"
-      ]
-    },
-    "158430": {
-      "name": "아톤",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "마이데이터",
-        "STO(토큰증권 발행)",
-        "보안주(정보)",
-        "NFT(대체불가토큰)",
-        "핀테크(FinTech)",
-        "스테이블코인",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "050960": {
-      "name": "수산아이앤티",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)"
-      ]
-    },
-    "446840": {
-      "name": "지슨",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(물리)"
-      ]
-    },
-    "197140": {
-      "name": "디지캡",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "딥페이크(deepfake)",
-        "보안주(정보)"
-      ]
-    },
-    "340810": {
-      "name": "시선AI",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "딥페이크(deepfake)",
-        "바이오인식(생체인식)",
-        "보안주(물리)",
-        "의료AI"
-      ]
-    },
-    "009810": {
-      "name": "MDS스피어",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "290560": {
-      "name": "파라택시스이더리움",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)",
-        "가상화폐(비트코인 등)"
-      ]
-    },
-    "099390": {
-      "name": "브레인즈컴퍼니",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "지능형로봇/인공지능(AI)",
-        "모바일솔루션(스마트폰)"
-      ]
-    },
-    "301300": {
-      "name": "바이브컴퍼니",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "지능형로봇/인공지능(AI)"
-      ]
-    },
-    "030520": {
-      "name": "한컴",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "클라우드 컴퓨팅",
-        "우주항공산업(누리호/인공위성 등)",
-        "모바일콘텐츠(스마트폰/태블릿PC)"
-      ]
-    },
-    "192250": {
-      "name": "케이사인",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "클라우드 컴퓨팅",
-        "삼성페이",
-        "블록체인",
-        "보안주(정보)"
-      ]
-    },
-    "402030": {
-      "name": "코난테크놀로지",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "지능형로봇/인공지능(AI)"
-      ]
-    },
-    "058970": {
-      "name": "엠로",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "클라우드 컴퓨팅",
-        "모바일솔루션(스마트폰)"
-      ]
-    },
-    "298830": {
-      "name": "슈어소프트테크",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "피지컬 AI/휴머노이드 로봇",
-        "자율주행차"
-      ]
-    },
-    "131090": {
-      "name": "시큐브",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "바이오인식(생체인식)",
-        "블록체인",
-        "보안주(정보)",
-        "인터넷은행",
-        "핀테크(FinTech)"
-      ]
-    },
-    "220180": {
-      "name": "폴라리스AI핸디",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "클라우드 컴퓨팅"
-      ]
-    },
-    "075130": {
-      "name": "플랜티넷",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "창투사",
-        "딥페이크(deepfake)",
-        "보안주(정보)",
-        "모바일콘텐츠(스마트폰/태블릿PC)"
-      ]
-    },
-    "053800": {
-      "name": "안랩",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "클라우드 컴퓨팅",
-        "보안주(정보)"
-      ]
-    },
-    "148780": {
-      "name": "비큐AI",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)"
-      ]
-    },
-    "419120": {
-      "name": "산돌",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)"
-      ]
-    },
-    "219420": {
-      "name": "링크제니시스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "스마트팩토리(스마트공장)"
-      ]
-    },
-    "078000": {
-      "name": "텔코웨어",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "모바일솔루션(스마트폰)",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "060850": {
-      "name": "영림원소프트랩",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "재택근무/스마트워크",
-        "클라우드 컴퓨팅"
-      ]
-    },
-    "053980": {
-      "name": "오상자이엘",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "SI(시스템통합)",
-        "화장품",
-        "코로나19(진단/치료제/백신 개발 등)",
-        "코로나19(진단키트)"
-      ]
-    },
-    "300120": {
-      "name": "라온피플",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "골프",
-        "카메라모듈/부품"
-      ]
-    },
-    "065370": {
-      "name": "위세아이텍",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "모바일솔루션(스마트폰)",
-        "메타버스(Metaverse)"
-      ]
-    },
-    "139670": {
-      "name": "키네마스터",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "모바일솔루션(스마트폰)"
-      ]
-    },
-    "291810": {
-      "name": "핀텔",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "보안주(정보)"
-      ]
-    },
-    "418250": {
-      "name": "시큐레터",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "288980": {
-      "name": "모아데이타",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "276040": {
-      "name": "스코넥",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "495810": {
-      "name": "유비씨",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "042510": {
-      "name": "라온시큐어",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "딥페이크(deepfake)",
-        "바이오인식(생체인식)",
-        "삼성페이",
-        "블록체인",
-        "보안주(정보)",
-        "인터넷은행",
-        "핀테크(FinTech)",
-        "스테이블코인",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "016670": {
-      "name": "디모아",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "증강현실(AR)"
-      ]
-    },
-    "0203K0": {
-      "name": "송우인포텍",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "079970": {
-      "name": "투비소프트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "189690": {
-      "name": "포시에스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "재택근무/스마트워크",
-        "클라우드 컴퓨팅",
-        "모바일콘텐츠(스마트폰/태블릿PC)"
-      ]
-    },
-    "477850": {
-      "name": "마키나락스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "피지컬 AI/휴머노이드 로봇"
-      ]
-    },
-    "420610": {
-      "name": "인텔리빅스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "피지컬 AI/휴머노이드 로봇",
-        "2026 하반기 신규상장",
-        "보안주(물리)"
-      ]
-    },
-    "153460": {
-      "name": "네이블",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "모바일솔루션(스마트폰)",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "296640": {
-      "name": "이노에이엑스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": []
-    },
-    "438700": {
-      "name": "버넥트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "메타버스(Metaverse)",
-        "증강현실(AR)"
-      ]
-    },
-    "466410": {
-      "name": "사이냅소프트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)"
-      ]
-    },
-    "430690": {
-      "name": "한싹",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)"
-      ]
-    },
-    "274400": {
-      "name": "이노시뮬레이션",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "가상현실(VR)",
-        "방위산업/전쟁 및 테러",
-        "증강현실(AR)"
-      ]
-    },
-    "039310": {
-      "name": "세중",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "여행"
-      ]
-    },
-    "417860": {
-      "name": "오브젠",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)"
-      ]
-    },
-    "250060": {
-      "name": "모비스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "초전도체",
-        "핵융합에너지"
-      ]
-    },
-    "086960": {
-      "name": "MDS테크",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "피지컬 AI/휴머노이드 로봇",
-        "스마트카(SMART CAR)",
-        "자율주행차",
-        "데이터센터",
-        "모바일솔루션(스마트폰)",
-        "스마트팩토리(스마트공장)"
-      ]
-    },
-    "131370": {
-      "name": "알서포트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "재택근무/스마트워크",
-        "인터넷은행",
-        "카카오뱅크(kakao BANK)",
-        "원격진료/비대면진료(U-Healthcare)"
-      ]
-    },
-    "049470": {
-      "name": "비트플래닛",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "클라우드 컴퓨팅",
-        "SI(시스템통합)",
-        "보안주(정보)",
-        "가상화폐(비트코인 등)",
-        "교육/온라인 교육"
-      ]
-    },
-    "096250": {
-      "name": "와이즈넛",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "지능형로봇/인공지능(AI)",
-        "퓨리오사AI"
-      ]
-    },
-    "352910": {
-      "name": "오비고",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "스마트카(SMART CAR)",
-        "자율주행차"
-      ]
-    },
-    "088340": {
-      "name": "유라클",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "STO(토큰증권 발행)",
-        "모바일솔루션(스마트폰)",
-        "퓨리오사AI",
-        "지역화폐"
-      ]
-    },
-    "205100": {
-      "name": "엑셈",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "지능형로봇/인공지능(AI)",
-        "클라우드 컴퓨팅",
-        "인터넷은행",
-        "카카오뱅크(kakao BANK)"
-      ]
-    },
-    "053580": {
-      "name": "웹케시",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "핀테크(FinTech)",
-        "지역화폐"
-      ]
-    },
-    "450520": {
-      "name": "인스웨이브",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "AI 챗봇(챗GPT 등)"
-      ]
-    },
-    "184230": {
-      "name": "SGA솔루션즈",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "클라우드 컴퓨팅",
-        "SI(시스템통합)",
-        "블록체인",
-        "보안주(정보)",
-        "가상화폐(비트코인 등)",
-        "핀테크(FinTech)"
-      ]
-    },
-    "053350": {
-      "name": "이니텍",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "블록체인",
-        "보안주(정보)",
-        "인터넷은행",
-        "카카오뱅크(kakao BANK)",
-        "핀테크(FinTech)"
-      ]
-    },
-    "208350": {
-      "name": "지란지교시큐리티",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)"
-      ]
-    },
-    "356680": {
-      "name": "엑스게이트",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "보안주(정보)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "0161M0": {
-      "name": "네오사피엔스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "2026 하반기 신규상장"
-      ]
-    },
-    "480200": {
-      "name": "인터엑스",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "2026 하반기 신규상장",
-        "스마트팩토리(스마트공장)"
-      ]
-    },
-    "0012G0": {
-      "name": "다비오",
-      "official_sector": "소프트웨어",
-      "official_sector_code": "287",
-      "themes": [
-        "지능형로봇/인공지능(AI)",
-        "2026 하반기 신규상장"
-      ]
     },
     "006800": {
       "name": "미래에셋증권",
@@ -3670,6 +3670,388 @@
         "지능형로봇/인공지능(AI)",
         "웹툰"
       ]
+    },
+    "202960": {
+      "name": "판도라티비",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": []
+    },
+    "443250": {
+      "name": "레뷰코퍼레이션",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "광고"
+      ]
+    },
+    "035420": {
+      "name": "NAVER",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "마이데이터",
+        "자율주행차",
+        "인터넷 대표주",
+        "클라우드 컴퓨팅",
+        "음성인식",
+        "데이터센터",
+        "블록체인",
+        "메타버스(Metaverse)",
+        "NFT(대체불가토큰)",
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "SNS(소셜네트워크서비스)",
+        "모바일게임(스마트폰)",
+        "게임",
+        "웹툰",
+        "핀테크(FinTech)",
+        "스테이블코인"
+      ]
+    },
+    "035720": {
+      "name": "카카오",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "AI 챗봇(챗GPT 등)",
+        "두나무(Dunamu)",
+        "인터넷 대표주",
+        "UAM(도심항공모빌리티)",
+        "음성인식",
+        "엔터테인먼트",
+        "블록체인",
+        "메타버스(Metaverse)",
+        "음원/음반",
+        "NFT(대체불가토큰)",
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "SNS(소셜네트워크서비스)",
+        "인터넷은행",
+        "가상화폐(비트코인 등)",
+        "카카오뱅크(kakao BANK)",
+        "웹툰",
+        "핀테크(FinTech)"
+      ]
+    },
+    "417180": {
+      "name": "핑거스토리",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "웹툰"
+      ]
+    },
+    "020120": {
+      "name": "키다리스튜디오",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "웹툰"
+      ]
+    },
+    "067160": {
+      "name": "SOOP",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "가상현실(VR)",
+        "스포츠행사 수혜(올림픽, 월드컵 등)",
+        "코리아 밸류업 지수(Korea Value-up Index)",
+        "SNS(소셜네트워크서비스)"
+      ]
+    },
+    "214270": {
+      "name": "FSN",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "광고",
+        "NFT(대체불가토큰)",
+        "가상화폐(비트코인 등)"
+      ]
+    },
+    "207760": {
+      "name": "미스터블루",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "모바일게임(스마트폰)",
+        "웹툰"
+      ]
+    },
+    "317530": {
+      "name": "에피소드컴퍼니",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "영상콘텐츠",
+        "엔젤산업",
+        "출산장려정책",
+        "교육/온라인 교육",
+        "캐릭터상품"
+      ]
+    },
+    "376300": {
+      "name": "디어유",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "엔터테인먼트",
+        "메타버스(Metaverse)"
+      ]
+    },
+    "289220": {
+      "name": "자이언트스텝",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "메타버스(Metaverse)",
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "영상콘텐츠"
+      ]
+    },
+    "089230": {
+      "name": "THE E&M",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": []
+    },
+    "408920": {
+      "name": "메쎄이상",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": []
+    },
+    "134580": {
+      "name": "엔키AX",
+      "official_sector": "양방향미디어와서비스",
+      "official_sector_code": "300",
+      "themes": [
+        "웹툰"
+      ]
+    },
+    "210980": {
+      "name": "SK디앤디",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "404990": {
+      "name": "신한서부티엔디리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "377190": {
+      "name": "디앤디플랫폼리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "400760": {
+      "name": "NH올원리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "088260": {
+      "name": "이리츠코크렙",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "033560": {
+      "name": "블루콤",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "330590": {
+      "name": "롯데리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)",
+        "밸류업(24년 기업가치 제고계획 발표)"
+      ]
+    },
+    "338100": {
+      "name": "NH프라임리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "0030R0": {
+      "name": "대신밸류리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "145270": {
+      "name": "케이탑리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "357250": {
+      "name": "미래에셋맵스리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "448730": {
+      "name": "삼성FN리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "357430": {
+      "name": "마스턴프리미어리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "481850": {
+      "name": "신한글로벌액티브리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "432320": {
+      "name": "KB스타리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "357120": {
+      "name": "코람코라이프인프라리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)",
+        "주유소"
+      ]
+    },
+    "365550": {
+      "name": "ESR켄달스퀘어리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)",
+        "쿠팡(coupang)"
+      ]
+    },
+    "395400": {
+      "name": "SK리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)",
+        "주유소"
+      ]
+    },
+    "293940": {
+      "name": "신한알파리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "350520": {
+      "name": "이지스레지던스리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "348950": {
+      "name": "제이알글로벌리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "123890": {
+      "name": "한국자산신탁",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "094800": {
+      "name": "맵스리얼티",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "015020": {
+      "name": "이스타코",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "396690": {
+      "name": "미래에셋글로벌리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "334890": {
+      "name": "이지스밸류플러스리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "451800": {
+      "name": "한화리츠",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": [
+        "리츠(REITs)"
+      ]
+    },
+    "001000": {
+      "name": "신라섬유",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
+    },
+    "034830": {
+      "name": "한국토지신탁",
+      "official_sector": "부동산",
+      "official_sector_code": "280",
+      "themes": []
     },
     "212560": {
       "name": "네오오토",
@@ -5040,388 +5422,6 @@
         "희귀금속(희토류 등)"
       ]
     },
-    "202960": {
-      "name": "판도라티비",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": []
-    },
-    "443250": {
-      "name": "레뷰코퍼레이션",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "광고"
-      ]
-    },
-    "035420": {
-      "name": "NAVER",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "마이데이터",
-        "자율주행차",
-        "인터넷 대표주",
-        "클라우드 컴퓨팅",
-        "음성인식",
-        "데이터센터",
-        "블록체인",
-        "메타버스(Metaverse)",
-        "NFT(대체불가토큰)",
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "SNS(소셜네트워크서비스)",
-        "모바일게임(스마트폰)",
-        "게임",
-        "웹툰",
-        "핀테크(FinTech)",
-        "스테이블코인"
-      ]
-    },
-    "035720": {
-      "name": "카카오",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "AI 챗봇(챗GPT 등)",
-        "두나무(Dunamu)",
-        "인터넷 대표주",
-        "UAM(도심항공모빌리티)",
-        "음성인식",
-        "엔터테인먼트",
-        "블록체인",
-        "메타버스(Metaverse)",
-        "음원/음반",
-        "NFT(대체불가토큰)",
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "SNS(소셜네트워크서비스)",
-        "인터넷은행",
-        "가상화폐(비트코인 등)",
-        "카카오뱅크(kakao BANK)",
-        "웹툰",
-        "핀테크(FinTech)"
-      ]
-    },
-    "417180": {
-      "name": "핑거스토리",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "웹툰"
-      ]
-    },
-    "020120": {
-      "name": "키다리스튜디오",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "웹툰"
-      ]
-    },
-    "067160": {
-      "name": "SOOP",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "가상현실(VR)",
-        "스포츠행사 수혜(올림픽, 월드컵 등)",
-        "코리아 밸류업 지수(Korea Value-up Index)",
-        "SNS(소셜네트워크서비스)"
-      ]
-    },
-    "214270": {
-      "name": "FSN",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "광고",
-        "NFT(대체불가토큰)",
-        "가상화폐(비트코인 등)"
-      ]
-    },
-    "207760": {
-      "name": "미스터블루",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "모바일게임(스마트폰)",
-        "웹툰"
-      ]
-    },
-    "317530": {
-      "name": "에피소드컴퍼니",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "영상콘텐츠",
-        "엔젤산업",
-        "출산장려정책",
-        "교육/온라인 교육",
-        "캐릭터상품"
-      ]
-    },
-    "376300": {
-      "name": "디어유",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "엔터테인먼트",
-        "메타버스(Metaverse)"
-      ]
-    },
-    "289220": {
-      "name": "자이언트스텝",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "메타버스(Metaverse)",
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "영상콘텐츠"
-      ]
-    },
-    "089230": {
-      "name": "THE E&M",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": []
-    },
-    "408920": {
-      "name": "메쎄이상",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": []
-    },
-    "134580": {
-      "name": "엔키AX",
-      "official_sector": "양방향미디어와서비스",
-      "official_sector_code": "300",
-      "themes": [
-        "웹툰"
-      ]
-    },
-    "210980": {
-      "name": "SK디앤디",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "404990": {
-      "name": "신한서부티엔디리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "377190": {
-      "name": "디앤디플랫폼리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "400760": {
-      "name": "NH올원리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "088260": {
-      "name": "이리츠코크렙",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "033560": {
-      "name": "블루콤",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "330590": {
-      "name": "롯데리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)",
-        "밸류업(24년 기업가치 제고계획 발표)"
-      ]
-    },
-    "338100": {
-      "name": "NH프라임리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "0030R0": {
-      "name": "대신밸류리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "145270": {
-      "name": "케이탑리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "357250": {
-      "name": "미래에셋맵스리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "448730": {
-      "name": "삼성FN리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "357430": {
-      "name": "마스턴프리미어리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "481850": {
-      "name": "신한글로벌액티브리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "432320": {
-      "name": "KB스타리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "357120": {
-      "name": "코람코라이프인프라리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)",
-        "주유소"
-      ]
-    },
-    "365550": {
-      "name": "ESR켄달스퀘어리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)",
-        "쿠팡(coupang)"
-      ]
-    },
-    "395400": {
-      "name": "SK리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)",
-        "주유소"
-      ]
-    },
-    "293940": {
-      "name": "신한알파리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "350520": {
-      "name": "이지스레지던스리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "348950": {
-      "name": "제이알글로벌리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "123890": {
-      "name": "한국자산신탁",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "094800": {
-      "name": "맵스리얼티",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "015020": {
-      "name": "이스타코",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "396690": {
-      "name": "미래에셋글로벌리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "334890": {
-      "name": "이지스밸류플러스리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "451800": {
-      "name": "한화리츠",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": [
-        "리츠(REITs)"
-      ]
-    },
-    "001000": {
-      "name": "신라섬유",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
-    "034830": {
-      "name": "한국토지신탁",
-      "official_sector": "부동산",
-      "official_sector_code": "280",
-      "themes": []
-    },
     "004920": {
       "name": "씨아이테크",
       "official_sector": "컴퓨터와주변기기",
@@ -5810,6 +5810,57 @@
         "지주사"
       ]
     },
+    "440320": {
+      "name": "오픈놀",
+      "official_sector": "디스플레이패널",
+      "official_sector_code": "327",
+      "themes": [
+        "일자리(취업)"
+      ]
+    },
+    "052330": {
+      "name": "코텍",
+      "official_sector": "디스플레이패널",
+      "official_sector_code": "327",
+      "themes": [
+        "카지노"
+      ]
+    },
+    "034220": {
+      "name": "LG디스플레이",
+      "official_sector": "디스플레이패널",
+      "official_sector_code": "327",
+      "themes": [
+        "아이폰",
+        "IT 대표주",
+        "폴더블폰",
+        "OLED(유기 발광 다이오드)",
+        "플렉서블 디스플레이",
+        "밸류업(24년 기업가치 제고계획 발표)",
+        "스마트폰"
+      ]
+    },
+    "020760": {
+      "name": "일진디스플",
+      "official_sector": "디스플레이패널",
+      "official_sector_code": "327",
+      "themes": []
+    },
+    "121800": {
+      "name": "비덴트",
+      "official_sector": "디스플레이패널",
+      "official_sector_code": "327",
+      "themes": []
+    },
+    "191410": {
+      "name": "육일씨엔에쓰",
+      "official_sector": "디스플레이패널",
+      "official_sector_code": "327",
+      "themes": [
+        "자동차부품",
+        "스마트폰"
+      ]
+    },
     "253590": {
       "name": "네오셈",
       "official_sector": "반도체와반도체장비",
@@ -6029,8 +6080,8 @@
       "official_sector": "반도체와반도체장비",
       "official_sector_code": "278",
       "themes": [
-        "무선충전기술",
         "아이폰",
+        "무선충전기술",
         "IT 대표주",
         "피지컬 AI/휴머노이드 로봇",
         "폴더블폰",
@@ -7579,64 +7630,565 @@
         "양자암호/양자컴퓨팅"
       ]
     },
-    "440320": {
-      "name": "오픈놀",
-      "official_sector": "디스플레이패널",
-      "official_sector_code": "327",
+    "036630": {
+      "name": "세종텔레콤",
+      "official_sector": "다각화된통신서비스",
+      "official_sector_code": "336",
       "themes": [
-        "일자리(취업)"
+        "마이데이터",
+        "재택근무/스마트워크"
       ]
     },
-    "052330": {
-      "name": "코텍",
-      "official_sector": "디스플레이패널",
-      "official_sector_code": "327",
+    "030200": {
+      "name": "KT",
+      "official_sector": "다각화된통신서비스",
+      "official_sector_code": "336",
       "themes": [
-        "카지노"
-      ]
-    },
-    "034220": {
-      "name": "LG디스플레이",
-      "official_sector": "디스플레이패널",
-      "official_sector_code": "327",
-      "themes": [
-        "아이폰",
-        "IT 대표주",
-        "폴더블폰",
-        "OLED(유기 발광 다이오드)",
-        "플렉서블 디스플레이",
+        "통신",
+        "스마트홈(홈네트워크)",
+        "자율주행차",
+        "클라우드 컴퓨팅",
+        "UAM(도심항공모빌리티)",
+        "데이터센터",
+        "블록체인",
+        "메타버스(Metaverse)",
         "밸류업(24년 기업가치 제고계획 발표)",
-        "스마트폰"
+        "드론(Drone)",
+        "5G(5세대 이동통신)",
+        "모바일콘텐츠(스마트폰/태블릿PC)",
+        "코리아 밸류업 지수(Korea Value-up Index)",
+        "인터넷은행",
+        "밸류업(25년 기업가치 제고계획 발표)",
+        "핀테크(FinTech)",
+        "양자암호/양자컴퓨팅"
       ]
     },
-    "020760": {
-      "name": "일진디스플",
-      "official_sector": "디스플레이패널",
-      "official_sector_code": "327",
+    "122830": {
+      "name": "원포유",
+      "official_sector": "다각화된통신서비스",
+      "official_sector_code": "336",
       "themes": []
     },
-    "121800": {
-      "name": "비덴트",
-      "official_sector": "디스플레이패널",
-      "official_sector_code": "327",
-      "themes": []
-    },
-    "191410": {
-      "name": "육일씨엔에쓰",
-      "official_sector": "디스플레이패널",
-      "official_sector_code": "327",
+    "138080": {
+      "name": "오이솔루션",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
       "themes": [
-        "자동차부품",
-        "스마트폰"
+        "통신장비",
+        "5G(5세대 이동통신)"
       ]
+    },
+    "170790": {
+      "name": "파이오링크",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "마이데이터",
+        "클라우드 컴퓨팅",
+        "보안주(정보)",
+        "통신장비"
+      ]
+    },
+    "218410": {
+      "name": "RFHIC",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "방위산업/전쟁 및 테러",
+        "광통신(광케이블/광섬유 등)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "032500": {
+      "name": "케이엠더블유",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "LED",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "230240": {
+      "name": "에치에프알",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "900260": {
+      "name": "로스웰",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "전기차",
+        "국내 상장 중국기업"
+      ]
+    },
+    "050890": {
+      "name": "쏠리드",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "078070": {
+      "name": "유비쿼스홀딩스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "지주사"
+      ]
+    },
+    "069540": {
+      "name": "빛과전자",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "광통신(광케이블/광섬유 등)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "015710": {
+      "name": "코콤",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "스마트홈(홈네트워크)",
+        "음성인식",
+        "CCTV＆DVR",
+        "방위산업/전쟁 및 테러",
+        "드론(Drone)",
+        "스마트그리드(지능형전력망)"
+      ]
+    },
+    "177900": {
+      "name": "쓰리에이로직스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "140430": {
+      "name": "카티스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "보안주(물리)",
+        "방위산업/전쟁 및 테러",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "264450": {
+      "name": "유비쿼스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "피지컬 AI/휴머노이드 로봇",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "215790": {
+      "name": "이노인스트루먼트",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "전후 재건(우크라/중동 전쟁 등)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "039560": {
+      "name": "다산네트웍스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "모바일솔루션(스마트폰)",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "통신장비"
+      ]
+    },
+    "061090": {
+      "name": "세나테크놀로지",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "피지컬 AI/휴머노이드 로봇"
+      ]
+    },
+    "065770": {
+      "name": "CS",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "스마트홈(홈네트워크)",
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "스마트그리드(지능형전력망)"
+      ]
+    },
+    "109080": {
+      "name": "옵티시스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "메타버스(Metaverse)",
+        "철도",
+        "통신장비"
+      ]
+    },
+    "031310": {
+      "name": "아이즈비전",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "245450": {
+      "name": "씨앤에스링크",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "346010": {
+      "name": "타이드",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "037460": {
+      "name": "삼지전자",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "388790": {
+      "name": "라이콤",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "자율주행차",
+        "광통신(광케이블/광섬유 등)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "380540": {
+      "name": "옵티코어",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "019490": {
+      "name": "엑시큐어하이트론",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "036690": {
+      "name": "코맥스",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "340360": {
+      "name": "다보링크",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "메타버스(Metaverse)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "035460": {
+      "name": "기산텔레콤",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "UAM(도심항공모빌리티)",
+        "방위산업/전쟁 및 테러",
+        "드론(Drone)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "091440": {
+      "name": "한울소재과학",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "스마트홈(홈네트워크)",
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "059180": {
+      "name": "엔더블유시",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "099520": {
+      "name": "DGI",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "CCTV＆DVR",
+        "보안주(물리)"
+      ]
+    },
+    "046310": {
+      "name": "백금T&A",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
+    },
+    "189300": {
+      "name": "인텔리안테크",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "우주항공산업(누리호/인공위성 등)",
+        "통신장비"
+      ]
+    },
+    "389020": {
+      "name": "자람테크놀로지",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "광통신(광케이블/광섬유 등)",
+        "뉴로모픽 반도체",
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "시스템반도체"
+      ]
+    },
+    "049080": {
+      "name": "기가레인",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "갤럭시 부품주",
+        "LED장비",
+        "스마트폰",
+        "반도체 장비",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "051980": {
+      "name": "중앙첨단소재",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "리튬"
+      ]
+    },
+    "073540": {
+      "name": "에프알텍",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "LED",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "489790": {
+      "name": "한화비전",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "CCTV＆DVR",
+        "보안주(물리)",
+        "지주사",
+        "반도체 장비",
+        "HBM(고대역폭메모리)"
+      ]
+    },
+    "321370": {
+      "name": "센서뷰",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "스페이스X(SpaceX)",
+        "방위산업/전쟁 및 테러",
+        "우주항공산업(누리호/인공위성 등)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "088800": {
+      "name": "에이스테크",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "자율주행차",
+        "방위산업/전쟁 및 테러",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "211270": {
+      "name": "AP위성",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "우주항공산업(누리호/인공위성 등)",
+        "통신장비"
+      ]
+    },
+    "039010": {
+      "name": "현대에이치티",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "스마트홈(홈네트워크)",
+        "음성인식",
+        "보안주(물리)"
+      ]
+    },
+    "100590": {
+      "name": "머큐리",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "광통신(광케이블/광섬유 등)",
+        "통신장비"
+      ]
+    },
+    "073490": {
+      "name": "LIG아큐버",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "010170": {
+      "name": "대한광통신",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "방위산업/전쟁 및 테러",
+        "광통신(광케이블/광섬유 등)",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "062970": {
+      "name": "한국첨단소재",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "광통신(광케이블/광섬유 등)",
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "115440": {
+      "name": "우리넷",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "OLED(유기 발광 다이오드)",
+        "광통신(광케이블/광섬유 등)",
+        "철도",
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "033240": {
+      "name": "자화전자",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "갤럭시 부품주",
+        "스마트폰",
+        "남북경협",
+        "카메라모듈/부품"
+      ]
+    },
+    "192410": {
+      "name": "오늘이엔엠",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "로봇(산업용/협동로봇 등)",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "487400": {
+      "name": "케이앤에스아이앤씨",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "2026 하반기 신규상장",
+        "방위산업/전쟁 및 테러",
+        "우주항공산업(누리호/인공위성 등)",
+        "통신장비"
+      ]
+    },
+    "056360": {
+      "name": "코위버",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "456010": {
+      "name": "아이씨티케이",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "딥페이크(deepfake)",
+        "보안주(정보)",
+        "시스템반도체",
+        "양자암호/양자컴퓨팅"
+      ]
+    },
+    "0175C0": {
+      "name": "유캐스트",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": [
+        "2026 하반기 신규상장",
+        "통신장비",
+        "5G(5세대 이동통신)"
+      ]
+    },
+    "189350": {
+      "name": "코셋",
+      "official_sector": "통신장비",
+      "official_sector_code": "294",
+      "themes": []
     },
     "090460": {
       "name": "비에이치",
       "official_sector": "전자장비와기기",
       "official_sector_code": "282",
       "themes": [
-        "무선충전기술",
         "아이폰",
+        "무선충전기술",
         "폴더블폰",
         "PCB(FPCB 등)",
         "갤럭시 부품주"
@@ -7656,8 +8208,8 @@
       "official_sector": "전자장비와기기",
       "official_sector_code": "282",
       "themes": [
-        "무선충전기술",
         "아이폰",
+        "무선충전기술",
         "피지컬 AI/휴머노이드 로봇",
         "스마트카(SMART CAR)",
         "자율주행차",
@@ -8622,558 +9174,6 @@
         "희귀금속(희토류 등)"
       ]
     },
-    "138080": {
-      "name": "오이솔루션",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "170790": {
-      "name": "파이오링크",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "마이데이터",
-        "클라우드 컴퓨팅",
-        "보안주(정보)",
-        "통신장비"
-      ]
-    },
-    "218410": {
-      "name": "RFHIC",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "방위산업/전쟁 및 테러",
-        "광통신(광케이블/광섬유 등)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "032500": {
-      "name": "케이엠더블유",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "LED",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "230240": {
-      "name": "에치에프알",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "900260": {
-      "name": "로스웰",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "전기차",
-        "국내 상장 중국기업"
-      ]
-    },
-    "050890": {
-      "name": "쏠리드",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "078070": {
-      "name": "유비쿼스홀딩스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "지주사"
-      ]
-    },
-    "069540": {
-      "name": "빛과전자",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "광통신(광케이블/광섬유 등)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "015710": {
-      "name": "코콤",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "스마트홈(홈네트워크)",
-        "음성인식",
-        "CCTV＆DVR",
-        "방위산업/전쟁 및 테러",
-        "드론(Drone)",
-        "스마트그리드(지능형전력망)"
-      ]
-    },
-    "177900": {
-      "name": "쓰리에이로직스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "140430": {
-      "name": "카티스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "보안주(물리)",
-        "방위산업/전쟁 및 테러",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "264450": {
-      "name": "유비쿼스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "피지컬 AI/휴머노이드 로봇",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "215790": {
-      "name": "이노인스트루먼트",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "전후 재건(우크라/중동 전쟁 등)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "039560": {
-      "name": "다산네트웍스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "모바일솔루션(스마트폰)",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "통신장비"
-      ]
-    },
-    "061090": {
-      "name": "세나테크놀로지",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "피지컬 AI/휴머노이드 로봇"
-      ]
-    },
-    "065770": {
-      "name": "CS",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "스마트홈(홈네트워크)",
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "스마트그리드(지능형전력망)"
-      ]
-    },
-    "109080": {
-      "name": "옵티시스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "메타버스(Metaverse)",
-        "철도",
-        "통신장비"
-      ]
-    },
-    "031310": {
-      "name": "아이즈비전",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "245450": {
-      "name": "씨앤에스링크",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "346010": {
-      "name": "타이드",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "037460": {
-      "name": "삼지전자",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "388790": {
-      "name": "라이콤",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "자율주행차",
-        "광통신(광케이블/광섬유 등)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "380540": {
-      "name": "옵티코어",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "019490": {
-      "name": "엑시큐어하이트론",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "036690": {
-      "name": "코맥스",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "340360": {
-      "name": "다보링크",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "메타버스(Metaverse)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "035460": {
-      "name": "기산텔레콤",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "UAM(도심항공모빌리티)",
-        "방위산업/전쟁 및 테러",
-        "드론(Drone)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "091440": {
-      "name": "한울소재과학",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "스마트홈(홈네트워크)",
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "059180": {
-      "name": "엔더블유시",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "099520": {
-      "name": "DGI",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "CCTV＆DVR",
-        "보안주(물리)"
-      ]
-    },
-    "046310": {
-      "name": "백금T&A",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "189300": {
-      "name": "인텔리안테크",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "우주항공산업(누리호/인공위성 등)",
-        "통신장비"
-      ]
-    },
-    "389020": {
-      "name": "자람테크놀로지",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "광통신(광케이블/광섬유 등)",
-        "뉴로모픽 반도체",
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "시스템반도체"
-      ]
-    },
-    "049080": {
-      "name": "기가레인",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "갤럭시 부품주",
-        "LED장비",
-        "스마트폰",
-        "반도체 장비",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "051980": {
-      "name": "중앙첨단소재",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "리튬"
-      ]
-    },
-    "073540": {
-      "name": "에프알텍",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "LED",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "489790": {
-      "name": "한화비전",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "CCTV＆DVR",
-        "보안주(물리)",
-        "지주사",
-        "반도체 장비",
-        "HBM(고대역폭메모리)"
-      ]
-    },
-    "321370": {
-      "name": "센서뷰",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "스페이스X(SpaceX)",
-        "방위산업/전쟁 및 테러",
-        "우주항공산업(누리호/인공위성 등)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "088800": {
-      "name": "에이스테크",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "자율주행차",
-        "방위산업/전쟁 및 테러",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "211270": {
-      "name": "AP위성",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "우주항공산업(누리호/인공위성 등)",
-        "통신장비"
-      ]
-    },
-    "039010": {
-      "name": "현대에이치티",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "스마트홈(홈네트워크)",
-        "음성인식",
-        "보안주(물리)"
-      ]
-    },
-    "100590": {
-      "name": "머큐리",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "광통신(광케이블/광섬유 등)",
-        "통신장비"
-      ]
-    },
-    "073490": {
-      "name": "LIG아큐버",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "010170": {
-      "name": "대한광통신",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "방위산업/전쟁 및 테러",
-        "광통신(광케이블/광섬유 등)",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "062970": {
-      "name": "한국첨단소재",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "광통신(광케이블/광섬유 등)",
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "115440": {
-      "name": "우리넷",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "OLED(유기 발광 다이오드)",
-        "광통신(광케이블/광섬유 등)",
-        "철도",
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "033240": {
-      "name": "자화전자",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "갤럭시 부품주",
-        "스마트폰",
-        "남북경협",
-        "카메라모듈/부품"
-      ]
-    },
-    "192410": {
-      "name": "오늘이엔엠",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "로봇(산업용/협동로봇 등)",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "487400": {
-      "name": "케이앤에스아이앤씨",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "2026 하반기 신규상장",
-        "방위산업/전쟁 및 테러",
-        "우주항공산업(누리호/인공위성 등)",
-        "통신장비"
-      ]
-    },
-    "056360": {
-      "name": "코위버",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "456010": {
-      "name": "아이씨티케이",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "딥페이크(deepfake)",
-        "보안주(정보)",
-        "시스템반도체",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "0175C0": {
-      "name": "유캐스트",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": [
-        "2026 하반기 신규상장",
-        "통신장비",
-        "5G(5세대 이동통신)"
-      ]
-    },
-    "189350": {
-      "name": "코셋",
-      "official_sector": "통신장비",
-      "official_sector_code": "294",
-      "themes": []
-    },
-    "036630": {
-      "name": "세종텔레콤",
-      "official_sector": "다각화된통신서비스",
-      "official_sector_code": "336",
-      "themes": [
-        "마이데이터",
-        "재택근무/스마트워크"
-      ]
-    },
-    "030200": {
-      "name": "KT",
-      "official_sector": "다각화된통신서비스",
-      "official_sector_code": "336",
-      "themes": [
-        "통신",
-        "스마트홈(홈네트워크)",
-        "자율주행차",
-        "클라우드 컴퓨팅",
-        "UAM(도심항공모빌리티)",
-        "데이터센터",
-        "블록체인",
-        "메타버스(Metaverse)",
-        "밸류업(24년 기업가치 제고계획 발표)",
-        "드론(Drone)",
-        "5G(5세대 이동통신)",
-        "모바일콘텐츠(스마트폰/태블릿PC)",
-        "코리아 밸류업 지수(Korea Value-up Index)",
-        "인터넷은행",
-        "밸류업(25년 기업가치 제고계획 발표)",
-        "핀테크(FinTech)",
-        "양자암호/양자컴퓨팅"
-      ]
-    },
-    "122830": {
-      "name": "원포유",
-      "official_sector": "다각화된통신서비스",
-      "official_sector_code": "336",
-      "themes": []
-    },
     "106240": {
       "name": "파인테크닉스",
       "official_sector": "디스플레이장비및부품",
@@ -10042,8 +10042,8 @@
         "바이오인식(생체인식)",
         "음성인식",
         "갤럭시 부품주",
-        "자동차부품",
         "삼성페이",
+        "자동차부품",
         "밸류업(24년 기업가치 제고계획 발표)",
         "스마트폰",
         "카메라모듈/부품"
@@ -11624,6 +11624,648 @@
         "지주사"
       ]
     },
+    "002780": {
+      "name": "진흥기업",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "224810": {
+      "name": "엄지하우스",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "076340": {
+      "name": "지에이이노더스",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "012320": {
+      "name": "경동인베스트",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "지주사"
+      ]
+    },
+    "011560": {
+      "name": "세보엠이씨",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "016250": {
+      "name": "SGC E&C",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "002460": {
+      "name": "HS화성",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "066620": {
+      "name": "국보디자인",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "리모델링/인테리어",
+        "테마파크"
+      ]
+    },
+    "294870": {
+      "name": "IPARK현대산업개발",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 대표주",
+        "부동산 보유 자산주",
+        "GTX(수도권 광역급행철도)",
+        "호텔/리조트"
+      ]
+    },
+    "037350": {
+      "name": "성도이엔지",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "반도체 장비"
+      ]
+    },
+    "035890": {
+      "name": "서희건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "011370": {
+      "name": "서한",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "데이터센터",
+        "철도",
+        "GTX(수도권 광역급행철도)",
+        "폐기물처리"
+      ]
+    },
+    "014790": {
+      "name": "HL D&I",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "GTX(수도권 광역급행철도)"
+      ]
+    },
+    "037440": {
+      "name": "희림",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "리모델링/인테리어",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "남북경협",
+        "재난/안전(지진/화재 등)"
+      ]
+    },
+    "026150": {
+      "name": "특수건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "해저터널(지하화/지하도로 등)",
+        "철도",
+        "GTX(수도권 광역급행철도)"
+      ]
+    },
+    "021320": {
+      "name": "KCC건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "005965": {
+      "name": "동부건설우",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "047040": {
+      "name": "대우건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 대표주",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "GTX(수도권 광역급행철도)",
+        "수자원(양적/질적 개선)",
+        "원자력발전"
+      ]
+    },
+    "006360": {
+      "name": "GS건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 대표주",
+        "데이터센터",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "GTX(수도권 광역급행철도)",
+        "모듈러주택",
+        "수자원(양적/질적 개선)",
+        "원자력발전"
+      ]
+    },
+    "039570": {
+      "name": "HDC랩스",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "스마트홈(홈네트워크)",
+        "철도"
+      ]
+    },
+    "066980": {
+      "name": "한성크린텍",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "017000": {
+      "name": "신원종합개발",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "012630": {
+      "name": "HDC",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "면세점",
+        "지주사"
+      ]
+    },
+    "028100": {
+      "name": "동아지질",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "해저터널(지하화/지하도로 등)",
+        "철도",
+        "GTX(수도권 광역급행철도)",
+        "재난/안전(지진/화재 등)"
+      ]
+    },
+    "37550K": {
+      "name": "DL이앤씨우",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "056730": {
+      "name": "CNT85",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "37550L": {
+      "name": "DL이앤씨2우(전환)",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "036190": {
+      "name": "금화피에스시",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "전력설비",
+        "원자력발전"
+      ]
+    },
+    "003070": {
+      "name": "코오롱글로벌",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "모듈러주택",
+        "태양광에너지",
+        "수자원(양적/질적 개선)",
+        "풍력에너지",
+        "종합상사"
+      ]
+    },
+    "013360": {
+      "name": "일성건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "085810": {
+      "name": "알티캐스트",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "025950": {
+      "name": "동신건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "조림사업"
+      ]
+    },
+    "023960": {
+      "name": "에쓰씨엔지니어링",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "전후 재건(우크라/중동 전쟁 등)"
+      ]
+    },
+    "375500": {
+      "name": "DL이앤씨",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 대표주",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "GTX(수도권 광역급행철도)",
+        "원자력발전"
+      ]
+    },
+    "002150": {
+      "name": "도화엔지니어링",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "전후 재건(우크라/중동 전쟁 등)",
+        "철도",
+        "GTX(수도권 광역급행철도)",
+        "남북경협",
+        "태양광에너지",
+        "수자원(양적/질적 개선)"
+      ]
+    },
+    "010960": {
+      "name": "삼호개발",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "069140": {
+      "name": "누리플랜",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "DMZ 평화공원",
+        "황사/미세먼지"
+      ]
+    },
+    "023350": {
+      "name": "한국종합기술",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "철도",
+        "테마파크",
+        "재난/안전(지진/화재 등)",
+        "수자원(양적/질적 개선)"
+      ]
+    },
+    "004960": {
+      "name": "한신공영",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "모듈러주택"
+      ]
+    },
+    "002995": {
+      "name": "금호건설우",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "053690": {
+      "name": "한미글로벌",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "원자력발전"
+      ]
+    },
+    "010400": {
+      "name": "우진아이엔에스",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "001840": {
+      "name": "이화공영",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "049180": {
+      "name": "셀루메드",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "002290": {
+      "name": "삼일기업공사",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "001470": {
+      "name": "삼부토건",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "002410": {
+      "name": "범양건영",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "041590": {
+      "name": "플래스크",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "042940": {
+      "name": "상지건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "044180": {
+      "name": "KD",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "000725": {
+      "name": "현대건설우",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "005960": {
+      "name": "동부건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "GTX(수도권 광역급행철도)"
+      ]
+    },
+    "475230": {
+      "name": "엔알비",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "모듈러주택"
+      ]
+    },
+    "046940": {
+      "name": "우원개발",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "해저터널(지하화/지하도로 등)",
+        "철도",
+        "GTX(수도권 광역급행철도)"
+      ]
+    },
+    "010780": {
+      "name": "아이에스동서",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "부동산 보유 자산주",
+        "폐배터리"
+      ]
+    },
+    "013700": {
+      "name": "까뮤이앤씨",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "091590": {
+      "name": "남화토건",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "남북경협"
+      ]
+    },
+    "418550": {
+      "name": "제이오",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "탄소나노튜브(CNT)",
+        "2차전지"
+      ]
+    },
+    "001260": {
+      "name": "남광토건",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "철도",
+        "GTX(수도권 광역급행철도)",
+        "남북경협"
+      ]
+    },
+    "000720": {
+      "name": "현대건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 대표주",
+        "UAM(도심항공모빌리티)",
+        "전후 재건(우크라/중동 전쟁 등)",
+        "GTX(수도권 광역급행철도)",
+        "테마파크",
+        "남북경협",
+        "원자력발전소 해체",
+        "밸류업(25년 기업가치 제고계획 발표)",
+        "풍력에너지",
+        "원자력발전"
+      ]
+    },
+    "009415": {
+      "name": "태영건설우",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "007680": {
+      "name": "대원",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "054930": {
+      "name": "유신",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "전후 재건(우크라/중동 전쟁 등)",
+        "철도",
+        "GTX(수도권 광역급행철도)",
+        "수자원(양적/질적 개선)"
+      ]
+    },
+    "076080": {
+      "name": "웰크론한텍",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "폐기물처리",
+        "수자원(양적/질적 개선)",
+        "2차전지(장비)",
+        "2차전지",
+        "폐배터리"
+      ]
+    },
+    "028050": {
+      "name": "삼성E&A",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "전후 재건(우크라/중동 전쟁 등)",
+        "수자원(양적/질적 개선)"
+      ]
+    },
+    "002990": {
+      "name": "금호건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "GTX(수도권 광역급행철도)",
+        "수자원(양적/질적 개선)"
+      ]
+    },
+    "060370": {
+      "name": "LS마린솔루션",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "해저터널(지하화/지하도로 등)",
+        "재난/안전(지진/화재 등)",
+        "통신장비",
+        "5G(5세대 이동통신)",
+        "전력설비",
+        "풍력에너지",
+        "전선"
+      ]
+    },
+    "003075": {
+      "name": "코오롱글로벌우",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": []
+    },
+    "013120": {
+      "name": "동원개발",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "317400": {
+      "name": "자이에스앤디",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "스마트홈(홈네트워크)",
+        "데이터센터"
+      ]
+    },
+    "206400": {
+      "name": "아인스팩씨엔에스",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "로봇(산업용/협동로봇 등)"
+      ]
+    },
+    "009410": {
+      "name": "태영건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형",
+        "GTX(수도권 광역급행철도)",
+        "폐기물처리",
+        "수자원(양적/질적 개선)"
+      ]
+    },
+    "013580": {
+      "name": "계룡건설",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "건설 중소형"
+      ]
+    },
+    "069920": {
+      "name": "엑시온그룹",
+      "official_sector": "건설",
+      "official_sector_code": "279",
+      "themes": [
+        "소매유통"
+      ]
+    },
     "900100": {
       "name": "파이온엑스",
       "official_sector": "섬유,의류,신발,호화품",
@@ -12331,648 +12973,6 @@
       "official_sector": "섬유,의류,신발,호화품",
       "official_sector_code": "274",
       "themes": []
-    },
-    "002780": {
-      "name": "진흥기업",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "224810": {
-      "name": "엄지하우스",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "076340": {
-      "name": "지에이이노더스",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "012320": {
-      "name": "경동인베스트",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "지주사"
-      ]
-    },
-    "011560": {
-      "name": "세보엠이씨",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "016250": {
-      "name": "SGC E&C",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "002460": {
-      "name": "HS화성",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "066620": {
-      "name": "국보디자인",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "리모델링/인테리어",
-        "테마파크"
-      ]
-    },
-    "294870": {
-      "name": "IPARK현대산업개발",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 대표주",
-        "부동산 보유 자산주",
-        "GTX(수도권 광역급행철도)",
-        "호텔/리조트"
-      ]
-    },
-    "037350": {
-      "name": "성도이엔지",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "반도체 장비"
-      ]
-    },
-    "035890": {
-      "name": "서희건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "011370": {
-      "name": "서한",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "데이터센터",
-        "철도",
-        "GTX(수도권 광역급행철도)",
-        "폐기물처리"
-      ]
-    },
-    "014790": {
-      "name": "HL D&I",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "GTX(수도권 광역급행철도)"
-      ]
-    },
-    "037440": {
-      "name": "희림",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "리모델링/인테리어",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "남북경협",
-        "재난/안전(지진/화재 등)"
-      ]
-    },
-    "026150": {
-      "name": "특수건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "해저터널(지하화/지하도로 등)",
-        "철도",
-        "GTX(수도권 광역급행철도)"
-      ]
-    },
-    "021320": {
-      "name": "KCC건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "005965": {
-      "name": "동부건설우",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "047040": {
-      "name": "대우건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 대표주",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "GTX(수도권 광역급행철도)",
-        "수자원(양적/질적 개선)",
-        "원자력발전"
-      ]
-    },
-    "006360": {
-      "name": "GS건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 대표주",
-        "데이터센터",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "GTX(수도권 광역급행철도)",
-        "모듈러주택",
-        "수자원(양적/질적 개선)",
-        "원자력발전"
-      ]
-    },
-    "039570": {
-      "name": "HDC랩스",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "스마트홈(홈네트워크)",
-        "철도"
-      ]
-    },
-    "066980": {
-      "name": "한성크린텍",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "017000": {
-      "name": "신원종합개발",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "012630": {
-      "name": "HDC",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "면세점",
-        "지주사"
-      ]
-    },
-    "028100": {
-      "name": "동아지질",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "해저터널(지하화/지하도로 등)",
-        "철도",
-        "GTX(수도권 광역급행철도)",
-        "재난/안전(지진/화재 등)"
-      ]
-    },
-    "37550K": {
-      "name": "DL이앤씨우",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "056730": {
-      "name": "CNT85",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "37550L": {
-      "name": "DL이앤씨2우(전환)",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "036190": {
-      "name": "금화피에스시",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "전력설비",
-        "원자력발전"
-      ]
-    },
-    "003070": {
-      "name": "코오롱글로벌",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "모듈러주택",
-        "태양광에너지",
-        "수자원(양적/질적 개선)",
-        "풍력에너지",
-        "종합상사"
-      ]
-    },
-    "013360": {
-      "name": "일성건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "085810": {
-      "name": "알티캐스트",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "025950": {
-      "name": "동신건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "조림사업"
-      ]
-    },
-    "023960": {
-      "name": "에쓰씨엔지니어링",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "전후 재건(우크라/중동 전쟁 등)"
-      ]
-    },
-    "375500": {
-      "name": "DL이앤씨",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 대표주",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "GTX(수도권 광역급행철도)",
-        "원자력발전"
-      ]
-    },
-    "002150": {
-      "name": "도화엔지니어링",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "전후 재건(우크라/중동 전쟁 등)",
-        "철도",
-        "GTX(수도권 광역급행철도)",
-        "남북경협",
-        "태양광에너지",
-        "수자원(양적/질적 개선)"
-      ]
-    },
-    "010960": {
-      "name": "삼호개발",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "069140": {
-      "name": "누리플랜",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "DMZ 평화공원",
-        "황사/미세먼지"
-      ]
-    },
-    "023350": {
-      "name": "한국종합기술",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "철도",
-        "테마파크",
-        "재난/안전(지진/화재 등)",
-        "수자원(양적/질적 개선)"
-      ]
-    },
-    "004960": {
-      "name": "한신공영",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "모듈러주택"
-      ]
-    },
-    "002995": {
-      "name": "금호건설우",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "053690": {
-      "name": "한미글로벌",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "원자력발전"
-      ]
-    },
-    "010400": {
-      "name": "우진아이엔에스",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "001840": {
-      "name": "이화공영",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "049180": {
-      "name": "셀루메드",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "002290": {
-      "name": "삼일기업공사",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "001470": {
-      "name": "삼부토건",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "002410": {
-      "name": "범양건영",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "041590": {
-      "name": "플래스크",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "042940": {
-      "name": "상지건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "044180": {
-      "name": "KD",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "000725": {
-      "name": "현대건설우",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "005960": {
-      "name": "동부건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "GTX(수도권 광역급행철도)"
-      ]
-    },
-    "475230": {
-      "name": "엔알비",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "모듈러주택"
-      ]
-    },
-    "046940": {
-      "name": "우원개발",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "해저터널(지하화/지하도로 등)",
-        "철도",
-        "GTX(수도권 광역급행철도)"
-      ]
-    },
-    "010780": {
-      "name": "아이에스동서",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "부동산 보유 자산주",
-        "폐배터리"
-      ]
-    },
-    "013700": {
-      "name": "까뮤이앤씨",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "091590": {
-      "name": "남화토건",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "남북경협"
-      ]
-    },
-    "418550": {
-      "name": "제이오",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "탄소나노튜브(CNT)",
-        "2차전지"
-      ]
-    },
-    "001260": {
-      "name": "남광토건",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "철도",
-        "GTX(수도권 광역급행철도)",
-        "남북경협"
-      ]
-    },
-    "000720": {
-      "name": "현대건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 대표주",
-        "UAM(도심항공모빌리티)",
-        "전후 재건(우크라/중동 전쟁 등)",
-        "GTX(수도권 광역급행철도)",
-        "테마파크",
-        "남북경협",
-        "원자력발전소 해체",
-        "밸류업(25년 기업가치 제고계획 발표)",
-        "풍력에너지",
-        "원자력발전"
-      ]
-    },
-    "009415": {
-      "name": "태영건설우",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "007680": {
-      "name": "대원",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "054930": {
-      "name": "유신",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "전후 재건(우크라/중동 전쟁 등)",
-        "철도",
-        "GTX(수도권 광역급행철도)",
-        "수자원(양적/질적 개선)"
-      ]
-    },
-    "076080": {
-      "name": "웰크론한텍",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "폐기물처리",
-        "수자원(양적/질적 개선)",
-        "2차전지(장비)",
-        "2차전지",
-        "폐배터리"
-      ]
-    },
-    "028050": {
-      "name": "삼성E&A",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "전후 재건(우크라/중동 전쟁 등)",
-        "수자원(양적/질적 개선)"
-      ]
-    },
-    "002990": {
-      "name": "금호건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "GTX(수도권 광역급행철도)",
-        "수자원(양적/질적 개선)"
-      ]
-    },
-    "060370": {
-      "name": "LS마린솔루션",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "해저터널(지하화/지하도로 등)",
-        "재난/안전(지진/화재 등)",
-        "통신장비",
-        "5G(5세대 이동통신)",
-        "전력설비",
-        "풍력에너지",
-        "전선"
-      ]
-    },
-    "003075": {
-      "name": "코오롱글로벌우",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": []
-    },
-    "013120": {
-      "name": "동원개발",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "317400": {
-      "name": "자이에스앤디",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "스마트홈(홈네트워크)",
-        "데이터센터"
-      ]
-    },
-    "206400": {
-      "name": "아인스팩씨엔에스",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "로봇(산업용/협동로봇 등)"
-      ]
-    },
-    "009410": {
-      "name": "태영건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형",
-        "GTX(수도권 광역급행철도)",
-        "폐기물처리",
-        "수자원(양적/질적 개선)"
-      ]
-    },
-    "013580": {
-      "name": "계룡건설",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "건설 중소형"
-      ]
-    },
-    "069920": {
-      "name": "엑시온그룹",
-      "official_sector": "건설",
-      "official_sector_code": "279",
-      "themes": [
-        "소매유통"
-      ]
     },
     "415640": {
       "name": "KB발해인프라",
@@ -35724,6 +35724,41 @@
         "443670"
       ]
     },
+    "마이데이터": {
+      "code": "507",
+      "tickers": [
+        "170790",
+        "150900",
+        "372800",
+        "036630",
+        "158430",
+        "294570",
+        "035420",
+        "163730",
+        "462980",
+        "214180",
+        "089850",
+        "030190"
+      ]
+    },
+    "딥페이크(deepfake)": {
+      "code": "566",
+      "tickers": [
+        "347860",
+        "150900",
+        "411080",
+        "047560",
+        "330730",
+        "197140",
+        "476080",
+        "340810",
+        "075130",
+        "042510",
+        "047080",
+        "443670",
+        "456010"
+      ]
+    },
     "스페이스X(SpaceX)": {
       "code": "584",
       "tickers": [
@@ -35743,21 +35778,71 @@
         "347700"
       ]
     },
-    "마이데이터": {
-      "code": "507",
+    "창투사": {
+      "code": "119",
       "tickers": [
-        "170790",
-        "150900",
-        "372800",
-        "036630",
-        "158430",
-        "294570",
-        "035420",
-        "163730",
-        "462980",
-        "214180",
-        "089850",
-        "030190"
+        "027360",
+        "100790",
+        "293580",
+        "026890",
+        "289080",
+        "019550",
+        "021080",
+        "440290",
+        "330730",
+        "027830",
+        "016600",
+        "307930",
+        "309960",
+        "075130",
+        "246690",
+        "041190",
+        "277070",
+        "452300",
+        "019570",
+        "241520"
+      ]
+    },
+    "아이폰": {
+      "code": "388",
+      "tickers": [
+        "090460",
+        "011070",
+        "238090",
+        "272290",
+        "051370",
+        "005930",
+        "126700",
+        "251370",
+        "034220",
+        "053610",
+        "108320",
+        "192440",
+        "213420",
+        "009150",
+        "000660",
+        "263600",
+        "006400",
+        "051910",
+        "084850",
+        "000670"
+      ]
+    },
+    "무선충전기술": {
+      "code": "321",
+      "tickers": [
+        "090460",
+        "011070",
+        "066570",
+        "004710",
+        "054210",
+        "005930",
+        "089010",
+        "006260",
+        "459100",
+        "061040",
+        "043590",
+        "357580"
       ]
     },
     "지능형로봇/인공지능(AI)": {
@@ -35836,91 +35921,6 @@
         "0161M0",
         "0039P0",
         "0012G0"
-      ]
-    },
-    "창투사": {
-      "code": "119",
-      "tickers": [
-        "027360",
-        "100790",
-        "293580",
-        "026890",
-        "289080",
-        "019550",
-        "021080",
-        "440290",
-        "330730",
-        "027830",
-        "016600",
-        "307930",
-        "309960",
-        "075130",
-        "246690",
-        "041190",
-        "277070",
-        "452300",
-        "019570",
-        "241520"
-      ]
-    },
-    "딥페이크(deepfake)": {
-      "code": "566",
-      "tickers": [
-        "347860",
-        "150900",
-        "411080",
-        "047560",
-        "330730",
-        "197140",
-        "476080",
-        "340810",
-        "075130",
-        "042510",
-        "047080",
-        "443670",
-        "456010"
-      ]
-    },
-    "무선충전기술": {
-      "code": "321",
-      "tickers": [
-        "090460",
-        "011070",
-        "066570",
-        "004710",
-        "054210",
-        "005930",
-        "089010",
-        "006260",
-        "459100",
-        "061040",
-        "043590",
-        "357580"
-      ]
-    },
-    "아이폰": {
-      "code": "388",
-      "tickers": [
-        "090460",
-        "011070",
-        "238090",
-        "272290",
-        "051370",
-        "005930",
-        "126700",
-        "251370",
-        "034220",
-        "053610",
-        "108320",
-        "192440",
-        "213420",
-        "009150",
-        "000660",
-        "263600",
-        "006400",
-        "051910",
-        "084850",
-        "000670"
       ]
     },
     "IT 대표주": {
@@ -36008,20 +36008,6 @@
         "232830"
       ]
     },
-    "오가노이드": {
-      "code": "597",
-      "tickers": [
-        "476040",
-        "498150",
-        "223250",
-        "001060",
-        "217730",
-        "475960",
-        "207940",
-        "068330",
-        "246710"
-      ]
-    },
     "피지컬 AI/휴머노이드 로봇": {
       "code": "587",
       "tickers": [
@@ -36075,6 +36061,32 @@
         "267320"
       ]
     },
+    "오가노이드": {
+      "code": "597",
+      "tickers": [
+        "476040",
+        "498150",
+        "223250",
+        "001060",
+        "217730",
+        "475960",
+        "207940",
+        "068330",
+        "246710"
+      ]
+    },
+    "자동차 대표주": {
+      "code": "159",
+      "tickers": [
+        "012330",
+        "005380",
+        "000270",
+        "011210",
+        "204320",
+        "003620",
+        "018880"
+      ]
+    },
     "폴더블폰": {
       "code": "404",
       "tickers": [
@@ -36103,18 +36115,6 @@
         "060720",
         "096630",
         "285490"
-      ]
-    },
-    "자동차 대표주": {
-      "code": "159",
-      "tickers": [
-        "012330",
-        "005380",
-        "000270",
-        "011210",
-        "204320",
-        "003620",
-        "018880"
       ]
     },
     "두나무(Dunamu)": {
@@ -36817,6 +36817,16 @@
         "284740"
       ]
     },
+    "서울고속버스터미널 재개발 수혜": {
+      "code": "591",
+      "tickers": [
+        "000650",
+        "128820",
+        "004170",
+        "006040",
+        "084670"
+      ]
+    },
     "갤럭시 부품주": {
       "code": "393",
       "tickers": [
@@ -36858,16 +36868,6 @@
         "033240",
         "125210",
         "025320"
-      ]
-    },
-    "서울고속버스터미널 재개발 수혜": {
-      "code": "591",
-      "tickers": [
-        "000650",
-        "128820",
-        "004170",
-        "006040",
-        "084670"
       ]
     },
     "은행": {
@@ -36998,6 +36998,83 @@
         "271980",
         "005690",
         "000100"
+      ]
+    },
+    "반도체 대표주(생산)": {
+      "code": "155",
+      "tickers": [
+        "005930",
+        "000990",
+        "000660"
+      ]
+    },
+    "삼성페이": {
+      "code": "348",
+      "tickers": [
+        "060230",
+        "046440",
+        "004800",
+        "004710",
+        "091700",
+        "005930",
+        "303030",
+        "192250",
+        "115310",
+        "052710",
+        "035600",
+        "060250",
+        "065440",
+        "094280",
+        "042510",
+        "224110",
+        "203650",
+        "025770",
+        "029780",
+        "094480",
+        "089850",
+        "061040",
+        "064260",
+        "036800",
+        "052400",
+        "053300"
+      ]
+    },
+    "데이터센터": {
+      "code": "619",
+      "tickers": [
+        "064400",
+        "181710",
+        "018260",
+        "017670",
+        "035510",
+        "011370",
+        "119850",
+        "038880",
+        "006360",
+        "005090",
+        "035420",
+        "263800",
+        "030200",
+        "093320",
+        "071970",
+        "032640",
+        "001520",
+        "003010",
+        "475150",
+        "0158S0",
+        "267270",
+        "018670",
+        "189330",
+        "332570",
+        "443060",
+        "078930",
+        "034020",
+        "317400",
+        "082740",
+        "086960",
+        "317240",
+        "329180",
+        "052460"
       ]
     },
     "자동차부품": {
@@ -37151,83 +37228,6 @@
         "025320",
         "069510",
         "047400"
-      ]
-    },
-    "반도체 대표주(생산)": {
-      "code": "155",
-      "tickers": [
-        "005930",
-        "000990",
-        "000660"
-      ]
-    },
-    "삼성페이": {
-      "code": "348",
-      "tickers": [
-        "060230",
-        "046440",
-        "004800",
-        "004710",
-        "091700",
-        "005930",
-        "303030",
-        "192250",
-        "115310",
-        "052710",
-        "035600",
-        "060250",
-        "065440",
-        "094280",
-        "042510",
-        "224110",
-        "203650",
-        "025770",
-        "029780",
-        "094480",
-        "089850",
-        "061040",
-        "064260",
-        "036800",
-        "052400",
-        "053300"
-      ]
-    },
-    "데이터센터": {
-      "code": "619",
-      "tickers": [
-        "064400",
-        "181710",
-        "018260",
-        "017670",
-        "035510",
-        "011370",
-        "119850",
-        "038880",
-        "006360",
-        "005090",
-        "035420",
-        "263800",
-        "030200",
-        "093320",
-        "071970",
-        "032640",
-        "001520",
-        "003010",
-        "475150",
-        "0158S0",
-        "267270",
-        "018670",
-        "189330",
-        "332570",
-        "443060",
-        "078930",
-        "034020",
-        "317400",
-        "082740",
-        "086960",
-        "317240",
-        "329180",
-        "052460"
       ]
     },
     "렌터카": {
@@ -37768,34 +37768,6 @@
         "0035S0"
       ]
     },
-    "모바일솔루션(스마트폰)": {
-      "code": "288",
-      "tickers": [
-        "042000",
-        "115610",
-        "100030",
-        "039290",
-        "099390",
-        "163730",
-        "058970",
-        "039560",
-        "078000",
-        "065440",
-        "065370",
-        "139670",
-        "064800",
-        "108860",
-        "041020",
-        "153460",
-        "051160",
-        "094480",
-        "072130",
-        "089850",
-        "064260",
-        "086960",
-        "088340"
-      ]
-    },
     "방위산업/전쟁 및 테러": {
       "code": "144",
       "tickers": [
@@ -37872,6 +37844,34 @@
         "266690",
         "487400",
         "012210"
+      ]
+    },
+    "모바일솔루션(스마트폰)": {
+      "code": "288",
+      "tickers": [
+        "042000",
+        "115610",
+        "100030",
+        "039290",
+        "099390",
+        "163730",
+        "058970",
+        "039560",
+        "078000",
+        "065440",
+        "065370",
+        "139670",
+        "064800",
+        "108860",
+        "041020",
+        "153460",
+        "051160",
+        "094480",
+        "072130",
+        "089850",
+        "064260",
+        "086960",
+        "088340"
       ]
     },
     "日제품 불매운동(수혜)": {
@@ -38033,6 +38033,102 @@
         "036800"
       ]
     },
+    "日 수출 규제(국산화 등)": {
+      "code": "422",
+      "tickers": [
+        "272290",
+        "019540",
+        "014970",
+        "093370",
+        "013310",
+        "178920",
+        "008730",
+        "101490",
+        "220260",
+        "482630",
+        "357780",
+        "046970",
+        "005290",
+        "079810",
+        "004430",
+        "009830",
+        "012610",
+        "171010",
+        "371950"
+      ]
+    },
+    "도시가스": {
+      "code": "176",
+      "tickers": [
+        "016710",
+        "117580",
+        "015360",
+        "036460",
+        "004690",
+        "017390",
+        "267290",
+        "053050",
+        "034590"
+      ]
+    },
+    "보안주(정보)": {
+      "code": "55",
+      "tickers": [
+        "263860",
+        "067920",
+        "170790",
+        "150900",
+        "290270",
+        "049480",
+        "411080",
+        "136540",
+        "465480",
+        "0091L0",
+        "047560",
+        "434480",
+        "258790",
+        "275630",
+        "331740",
+        "158430",
+        "050960",
+        "197140",
+        "290560",
+        "032190",
+        "192250",
+        "131090",
+        "075130",
+        "053800",
+        "079940",
+        "038680",
+        "488280",
+        "041460",
+        "042510",
+        "0015S0",
+        "291810",
+        "012750",
+        "203650",
+        "247660",
+        "214180",
+        "286750",
+        "430690",
+        "391710",
+        "049470",
+        "057680",
+        "424760",
+        "232830",
+        "333050",
+        "184230",
+        "053350",
+        "208350",
+        "356890",
+        "443670",
+        "053300",
+        "356680",
+        "456010",
+        "054920",
+        "317120"
+      ]
+    },
     "지주사": {
       "code": "111",
       "tickers": [
@@ -38163,102 +38259,6 @@
         "044820",
         "487570",
         "229640"
-      ]
-    },
-    "日 수출 규제(국산화 등)": {
-      "code": "422",
-      "tickers": [
-        "272290",
-        "019540",
-        "014970",
-        "093370",
-        "013310",
-        "178920",
-        "008730",
-        "101490",
-        "220260",
-        "482630",
-        "357780",
-        "046970",
-        "005290",
-        "079810",
-        "004430",
-        "009830",
-        "012610",
-        "171010",
-        "371950"
-      ]
-    },
-    "도시가스": {
-      "code": "176",
-      "tickers": [
-        "016710",
-        "117580",
-        "015360",
-        "036460",
-        "004690",
-        "017390",
-        "267290",
-        "053050",
-        "034590"
-      ]
-    },
-    "보안주(정보)": {
-      "code": "55",
-      "tickers": [
-        "263860",
-        "067920",
-        "170790",
-        "150900",
-        "290270",
-        "049480",
-        "411080",
-        "136540",
-        "465480",
-        "0091L0",
-        "047560",
-        "434480",
-        "258790",
-        "275630",
-        "331740",
-        "158430",
-        "050960",
-        "197140",
-        "290560",
-        "032190",
-        "192250",
-        "131090",
-        "075130",
-        "053800",
-        "079940",
-        "038680",
-        "488280",
-        "041460",
-        "042510",
-        "0015S0",
-        "291810",
-        "012750",
-        "203650",
-        "247660",
-        "214180",
-        "286750",
-        "430690",
-        "391710",
-        "049470",
-        "057680",
-        "424760",
-        "232830",
-        "333050",
-        "184230",
-        "053350",
-        "208350",
-        "356890",
-        "443670",
-        "053300",
-        "356680",
-        "456010",
-        "054920",
-        "317120"
       ]
     },
     "메타버스(Metaverse)": {
@@ -43554,6 +43554,54 @@
     }
   },
   "industries": {
+    "자동차": {
+      "code": "273",
+      "tickers": [
+        "005380",
+        "005385",
+        "005389",
+        "000270",
+        "005387",
+        "003620",
+        "151860",
+        "381970",
+        "067990",
+        "001390",
+        "000040",
+        "900140",
+        "066910"
+      ]
+    },
+    "전자제품": {
+      "code": "307",
+      "tickers": [
+        "066570",
+        "066575",
+        "032750",
+        "084730",
+        "092600",
+        "032540",
+        "078890",
+        "042600",
+        "038950",
+        "297570",
+        "115160",
+        "008700",
+        "089850",
+        "009140",
+        "175140",
+        "154040"
+      ]
+    },
+    "무선통신서비스": {
+      "code": "333",
+      "tickers": [
+        "017670",
+        "065530",
+        "032640",
+        "006490"
+      ]
+    },
     "창업투자": {
       "code": "277",
       "tickers": [
@@ -43645,54 +43693,6 @@
         "241520"
       ]
     },
-    "전자제품": {
-      "code": "307",
-      "tickers": [
-        "066570",
-        "066575",
-        "032750",
-        "084730",
-        "092600",
-        "032540",
-        "078890",
-        "042600",
-        "038950",
-        "297570",
-        "115160",
-        "008700",
-        "089850",
-        "009140",
-        "175140",
-        "154040"
-      ]
-    },
-    "자동차": {
-      "code": "273",
-      "tickers": [
-        "005380",
-        "005385",
-        "005389",
-        "000270",
-        "005387",
-        "003620",
-        "151860",
-        "381970",
-        "067990",
-        "001390",
-        "000040",
-        "900140",
-        "066910"
-      ]
-    },
-    "무선통신서비스": {
-      "code": "333",
-      "tickers": [
-        "017670",
-        "065530",
-        "032640",
-        "006490"
-      ]
-    },
     "레저용장비와제품": {
       "code": "271",
       "tickers": [
@@ -43726,6 +43726,112 @@
         "009070",
         "032280",
         "223220"
+      ]
+    },
+    "식품과기본식료품소매": {
+      "code": "302",
+      "tickers": [
+        "004590",
+        "900120",
+        "250000",
+        "006880",
+        "227840",
+        "223310",
+        "051500"
+      ]
+    },
+    "다각화된소비자서비스": {
+      "code": "339",
+      "tickers": [
+        "102370",
+        "080010",
+        "063170"
+      ]
+    },
+    "소프트웨어": {
+      "code": "287",
+      "tickers": [
+        "347860",
+        "418620",
+        "263860",
+        "475040",
+        "150900",
+        "0147B0",
+        "290270",
+        "290090",
+        "411080",
+        "136540",
+        "0091L0",
+        "047560",
+        "434480",
+        "258790",
+        "275630",
+        "331740",
+        "100030",
+        "158430",
+        "050960",
+        "446840",
+        "197140",
+        "340810",
+        "009810",
+        "290560",
+        "099390",
+        "301300",
+        "030520",
+        "192250",
+        "402030",
+        "058970",
+        "298830",
+        "131090",
+        "220180",
+        "075130",
+        "053800",
+        "148780",
+        "419120",
+        "219420",
+        "078000",
+        "060850",
+        "053980",
+        "300120",
+        "065370",
+        "139670",
+        "291810",
+        "418250",
+        "288980",
+        "276040",
+        "495810",
+        "042510",
+        "016670",
+        "0203K0",
+        "079970",
+        "189690",
+        "477850",
+        "420610",
+        "153460",
+        "296640",
+        "438700",
+        "466410",
+        "430690",
+        "274400",
+        "039310",
+        "417860",
+        "250060",
+        "086960",
+        "131370",
+        "049470",
+        "096250",
+        "352910",
+        "088340",
+        "205100",
+        "053580",
+        "450520",
+        "184230",
+        "053350",
+        "208350",
+        "356680",
+        "0161M0",
+        "480200",
+        "0012G0"
       ]
     },
     "IT서비스": {
@@ -43854,26 +43960,6 @@
         "311960"
       ]
     },
-    "식품과기본식료품소매": {
-      "code": "302",
-      "tickers": [
-        "004590",
-        "900120",
-        "250000",
-        "006880",
-        "227840",
-        "223310",
-        "051500"
-      ]
-    },
-    "다각화된소비자서비스": {
-      "code": "339",
-      "tickers": [
-        "102370",
-        "080010",
-        "063170"
-      ]
-    },
     "기타금융": {
       "code": "319",
       "tickers": [
@@ -43884,92 +43970,6 @@
         "015360",
         "038540",
         "179720"
-      ]
-    },
-    "소프트웨어": {
-      "code": "287",
-      "tickers": [
-        "347860",
-        "418620",
-        "263860",
-        "475040",
-        "150900",
-        "0147B0",
-        "290270",
-        "290090",
-        "411080",
-        "136540",
-        "0091L0",
-        "047560",
-        "434480",
-        "258790",
-        "275630",
-        "331740",
-        "100030",
-        "158430",
-        "050960",
-        "446840",
-        "197140",
-        "340810",
-        "009810",
-        "290560",
-        "099390",
-        "301300",
-        "030520",
-        "192250",
-        "402030",
-        "058970",
-        "298830",
-        "131090",
-        "220180",
-        "075130",
-        "053800",
-        "148780",
-        "419120",
-        "219420",
-        "078000",
-        "060850",
-        "053980",
-        "300120",
-        "065370",
-        "139670",
-        "291810",
-        "418250",
-        "288980",
-        "276040",
-        "495810",
-        "042510",
-        "016670",
-        "0203K0",
-        "079970",
-        "189690",
-        "477850",
-        "420610",
-        "153460",
-        "296640",
-        "438700",
-        "466410",
-        "430690",
-        "274400",
-        "039310",
-        "417860",
-        "250060",
-        "086960",
-        "131370",
-        "049470",
-        "096250",
-        "352910",
-        "088340",
-        "205100",
-        "053580",
-        "450520",
-        "184230",
-        "053350",
-        "208350",
-        "356680",
-        "0161M0",
-        "480200",
-        "0012G0"
       ]
     },
     "증권": {
@@ -44014,6 +44014,60 @@
         "138040",
         "003465",
         "239340"
+      ]
+    },
+    "양방향미디어와서비스": {
+      "code": "300",
+      "tickers": [
+        "202960",
+        "443250",
+        "035420",
+        "035720",
+        "417180",
+        "020120",
+        "067160",
+        "214270",
+        "207760",
+        "317530",
+        "376300",
+        "289220",
+        "089230",
+        "408920",
+        "134580"
+      ]
+    },
+    "부동산": {
+      "code": "280",
+      "tickers": [
+        "210980",
+        "404990",
+        "377190",
+        "400760",
+        "088260",
+        "033560",
+        "330590",
+        "338100",
+        "0030R0",
+        "145270",
+        "357250",
+        "448730",
+        "357430",
+        "481850",
+        "432320",
+        "357120",
+        "365550",
+        "395400",
+        "293940",
+        "350520",
+        "348950",
+        "123890",
+        "094800",
+        "015020",
+        "396690",
+        "334890",
+        "451800",
+        "001000",
+        "034830"
       ]
     },
     "자동차부품": {
@@ -44169,60 +44223,6 @@
         "047400"
       ]
     },
-    "양방향미디어와서비스": {
-      "code": "300",
-      "tickers": [
-        "202960",
-        "443250",
-        "035420",
-        "035720",
-        "417180",
-        "020120",
-        "067160",
-        "214270",
-        "207760",
-        "317530",
-        "376300",
-        "289220",
-        "089230",
-        "408920",
-        "134580"
-      ]
-    },
-    "부동산": {
-      "code": "280",
-      "tickers": [
-        "210980",
-        "404990",
-        "377190",
-        "400760",
-        "088260",
-        "033560",
-        "330590",
-        "338100",
-        "0030R0",
-        "145270",
-        "357250",
-        "448730",
-        "357430",
-        "481850",
-        "432320",
-        "357120",
-        "365550",
-        "395400",
-        "293940",
-        "350520",
-        "348950",
-        "123890",
-        "094800",
-        "015020",
-        "396690",
-        "334890",
-        "451800",
-        "001000",
-        "034830"
-      ]
-    },
     "컴퓨터와주변기기": {
       "code": "293",
       "tickers": [
@@ -44277,6 +44277,17 @@
         "00104K",
         "00088K",
         "487570"
+      ]
+    },
+    "디스플레이패널": {
+      "code": "327",
+      "tickers": [
+        "440320",
+        "052330",
+        "034220",
+        "020760",
+        "121800",
+        "191410"
       ]
     },
     "반도체와반도체장비": {
@@ -44464,15 +44475,71 @@
         "317120"
       ]
     },
-    "디스플레이패널": {
-      "code": "327",
+    "다각화된통신서비스": {
+      "code": "336",
       "tickers": [
-        "440320",
-        "052330",
-        "034220",
-        "020760",
-        "121800",
-        "191410"
+        "036630",
+        "030200",
+        "122830"
+      ]
+    },
+    "통신장비": {
+      "code": "294",
+      "tickers": [
+        "138080",
+        "170790",
+        "218410",
+        "032500",
+        "230240",
+        "900260",
+        "050890",
+        "078070",
+        "069540",
+        "015710",
+        "177900",
+        "140430",
+        "264450",
+        "215790",
+        "039560",
+        "061090",
+        "065770",
+        "109080",
+        "031310",
+        "245450",
+        "346010",
+        "037460",
+        "388790",
+        "380540",
+        "019490",
+        "036690",
+        "340360",
+        "035460",
+        "091440",
+        "059180",
+        "099520",
+        "046310",
+        "189300",
+        "389020",
+        "049080",
+        "051980",
+        "073540",
+        "489790",
+        "321370",
+        "088800",
+        "211270",
+        "039010",
+        "100590",
+        "073490",
+        "010170",
+        "062970",
+        "115440",
+        "033240",
+        "192410",
+        "487400",
+        "056360",
+        "456010",
+        "0175C0",
+        "189350"
       ]
     },
     "전자장비와기기": {
@@ -44582,73 +44649,6 @@
         "069510",
         "114190",
         "011230"
-      ]
-    },
-    "통신장비": {
-      "code": "294",
-      "tickers": [
-        "138080",
-        "170790",
-        "218410",
-        "032500",
-        "230240",
-        "900260",
-        "050890",
-        "078070",
-        "069540",
-        "015710",
-        "177900",
-        "140430",
-        "264450",
-        "215790",
-        "039560",
-        "061090",
-        "065770",
-        "109080",
-        "031310",
-        "245450",
-        "346010",
-        "037460",
-        "388790",
-        "380540",
-        "019490",
-        "036690",
-        "340360",
-        "035460",
-        "091440",
-        "059180",
-        "099520",
-        "046310",
-        "189300",
-        "389020",
-        "049080",
-        "051980",
-        "073540",
-        "489790",
-        "321370",
-        "088800",
-        "211270",
-        "039010",
-        "100590",
-        "073490",
-        "010170",
-        "062970",
-        "115440",
-        "033240",
-        "192410",
-        "487400",
-        "056360",
-        "456010",
-        "0175C0",
-        "189350"
-      ]
-    },
-    "다각화된통신서비스": {
-      "code": "336",
-      "tickers": [
-        "036630",
-        "030200",
-        "122830"
       ]
     },
     "디스플레이장비및부품": {
@@ -44987,6 +44987,85 @@
         "016880"
       ]
     },
+    "건설": {
+      "code": "279",
+      "tickers": [
+        "002780",
+        "224810",
+        "076340",
+        "012320",
+        "011560",
+        "016250",
+        "002460",
+        "066620",
+        "294870",
+        "037350",
+        "035890",
+        "011370",
+        "014790",
+        "037440",
+        "026150",
+        "021320",
+        "005965",
+        "047040",
+        "006360",
+        "039570",
+        "066980",
+        "017000",
+        "012630",
+        "028100",
+        "37550K",
+        "056730",
+        "37550L",
+        "036190",
+        "003070",
+        "013360",
+        "085810",
+        "025950",
+        "023960",
+        "375500",
+        "002150",
+        "010960",
+        "069140",
+        "023350",
+        "004960",
+        "002995",
+        "053690",
+        "010400",
+        "001840",
+        "049180",
+        "002290",
+        "001470",
+        "002410",
+        "041590",
+        "042940",
+        "044180",
+        "000725",
+        "005960",
+        "475230",
+        "046940",
+        "010780",
+        "013700",
+        "091590",
+        "418550",
+        "001260",
+        "000720",
+        "009415",
+        "007680",
+        "054930",
+        "076080",
+        "028050",
+        "002990",
+        "060370",
+        "003075",
+        "013120",
+        "317400",
+        "206400",
+        "009410",
+        "013580",
+        "069920"
+      ]
+    },
     "섬유,의류,신발,호화품": {
       "code": "274",
       "tickers": [
@@ -45074,85 +45153,6 @@
         "011300",
         "004835",
         "227420"
-      ]
-    },
-    "건설": {
-      "code": "279",
-      "tickers": [
-        "002780",
-        "224810",
-        "076340",
-        "012320",
-        "011560",
-        "016250",
-        "002460",
-        "066620",
-        "294870",
-        "037350",
-        "035890",
-        "011370",
-        "014790",
-        "037440",
-        "026150",
-        "021320",
-        "005965",
-        "047040",
-        "006360",
-        "039570",
-        "066980",
-        "017000",
-        "012630",
-        "028100",
-        "37550K",
-        "056730",
-        "37550L",
-        "036190",
-        "003070",
-        "013360",
-        "085810",
-        "025950",
-        "023960",
-        "375500",
-        "002150",
-        "010960",
-        "069140",
-        "023350",
-        "004960",
-        "002995",
-        "053690",
-        "010400",
-        "001840",
-        "049180",
-        "002290",
-        "001470",
-        "002410",
-        "041590",
-        "042940",
-        "044180",
-        "000725",
-        "005960",
-        "475230",
-        "046940",
-        "010780",
-        "013700",
-        "091590",
-        "418550",
-        "001260",
-        "000720",
-        "009415",
-        "007680",
-        "054930",
-        "076080",
-        "028050",
-        "002990",
-        "060370",
-        "003075",
-        "013120",
-        "317400",
-        "206400",
-        "009410",
-        "013580",
-        "069920"
       ]
     },
     "운송인프라": {
