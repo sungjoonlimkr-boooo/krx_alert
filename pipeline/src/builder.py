@@ -38,6 +38,7 @@ from src.analyzers.theme_classifier import (
     classify_ticker_theme,
     compute_theme_flows,
     load_custom_theme_config,
+    load_kr_taxonomy_master,
 )
 from src.analyzers.universe import UniverseFunnelOutput, build_two_stage_universe
 from src.config import (
@@ -371,9 +372,10 @@ def build_snapshot(
     prior_snaps = load_prior_same_day_snapshots(date_dir, resolved_slot)
     prior_slot_lookup = build_prior_slot_lookup(prior_snaps)
 
-    # Load cached master theme dictionary (auto-rebuilds only if missing or >= 7 days old)
+    # Load cached master theme dictionary + 100% KRX taxonomy master
     theme_dict = load_theme_dictionary(auto_build_if_stale=True, max_age_days=7)
     custom_theme_cfg = load_custom_theme_config()
+    taxonomy_master = load_kr_taxonomy_master()
 
     # 2. Market Pulse
     market_pulse, market_status = data_provider.fetch_market_pulse(
@@ -402,6 +404,51 @@ def build_snapshot(
 
     # 4. Two-Stage Candidate Universe Funnel
     funnel_out = build_two_stage_universe(data_provider, sector_res, cfg.funnel)
+
+    # Hydrate full-market (~2,775 KOSPI/KOSDAQ stocks) quote pool for 100% theme_flows coverage
+    try:
+        import FinanceDataReader as fdr
+        from src.utils.filters import classify_security, krw_to_100m
+
+        krx_df = fdr.StockListing("KRX")
+        if krx_df is not None and not krx_df.empty:
+            chg_col = "ChangesRatio" if "ChangesRatio" in krx_df.columns else "ChagesRatio"
+            added_full = 0
+            for row in krx_df.itertuples(index=False):
+                c = str(getattr(row, "Code", "")).strip()
+                nm = str(getattr(row, "Name", "")).strip()
+                mk_raw = str(getattr(row, "Market", "")).strip().upper()
+                if not c or c in funnel_out.all_quotes_by_code:
+                    continue
+                if mk_raw not in ("KOSPI", "KOSDAQ", "KOSDAQ GLOBAL"):
+                    continue
+                sec_t, is_excl = classify_security(c, nm)
+                if is_excl:
+                    continue
+                mk_typed: Literal["KOSPI", "KOSDAQ"] = "KOSPI" if mk_raw == "KOSPI" else "KOSDAQ"
+                funnel_out.all_quotes_by_code[c] = RankedStockItem(
+                    code=c,
+                    name=nm,
+                    market=mk_typed,
+                    security_type=sec_t,
+                    is_etf_etn_spac=False,
+                    price=float(getattr(row, "Close", 0) or 0),
+                    change=float(getattr(row, "Changes", 0) or 0),
+                    change_pct=round(float(getattr(row, chg_col, 0) or 0), 2)
+                    if hasattr(row, chg_col)
+                    else 0.0,
+                    volume=int(getattr(row, "Volume", 0) or 0),
+                    trading_value_100m=krw_to_100m(float(getattr(row, "Amount", 0) or 0)),
+                    market_cap_100m=krw_to_100m(float(getattr(row, "Marcap", 0) or 0)),
+                )
+                added_full += 1
+            logger.info(
+                "Hydrated full-market quote pool for theme aggregation: %d total KRX quotes (+%d from FDR)",
+                len(funnel_out.all_quotes_by_code),
+                added_full,
+            )
+    except Exception as exc:
+        logger.warning("Full-market FDR quote hydration skipped (%s); using Stage 1 quotes.", exc)
 
     # Merge top sector constituent quotes into `all_quotes_by_code` for thorough theme flow totals
     for member in sector_res.constituent_pool:
@@ -469,6 +516,7 @@ def build_snapshot(
             theme_dict=theme_dict,
             theme_score_map=all_theme_score_map,
             custom_cfg=custom_theme_cfg,
+            taxonomy_master=taxonomy_master,
         )
         theme_class_by_code[code] = tc
         bundle.base_quote = _apply_stock_enrichment(
@@ -502,6 +550,7 @@ def build_snapshot(
                 theme_dict=theme_dict,
                 theme_score_map=all_theme_score_map,
                 custom_cfg=custom_theme_cfg,
+                taxonomy_master=taxonomy_master,
             )
 
     funnel_out.trading_value_top_all = [

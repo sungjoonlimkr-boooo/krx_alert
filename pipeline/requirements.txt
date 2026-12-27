@@ -6,4 +6,5 @@ numpy>=1.26.0
 finance-datareader>=0.9.93
 pykrx>=1.0.48
 pydantic>=2.7.0
+PyYAML>=6.0.1
 pytest>=8.2.0

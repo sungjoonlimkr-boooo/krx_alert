@@ -1,0 +1,87 @@
+name: Update KRX Stock Taxonomy
+
+# 매주 일요일 21:00 KST (UTC 12:00) 자동 실행 + 수동 즉시 실행(workflow_dispatch)
+# KRX 전 종목(KOSPI/KOSDAQ) WICS 표준 섹터 + 네이버 테마 + 국내 테마 ETF PDF 역매핑 + DART 감사
+# config/manual_overrides.yaml 은 읽기 전용으로 최우선 병합되며 절대 덮어쓰지 않습니다.
+
+on:
+  schedule:
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+    inputs:
+      skip_etf:
+        description: "ETF PDF 역매핑 건너뛰기 (테스트용)"
+        required: false
+        default: false
+        type: boolean
+      allow_drop:
+        description: "종목 수 급감 검증 우회 (긴급 복구용)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-stock-taxonomy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-taxonomy:
+    name: Build 100% KRX Taxonomy Master & Tag Index
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "kr-stock-taxonomy/requirements.txt"
+
+      - name: Install dependencies
+        working-directory: kr-stock-taxonomy
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit tests before data export
+        working-directory: kr-stock-taxonomy
+        run: pytest -v
+
+      - name: Run kr-stock-taxonomy pipeline
+        working-directory: kr-stock-taxonomy
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          CMD=(python -m src.main)
+          if [ "${{ github.event.inputs.skip_etf }}" = "true" ]; then
+            CMD+=(--skip-etf)
+          fi
+          if [ "${{ github.event.inputs.allow_drop }}" = "true" ]; then
+            CMD+=(--allow-drop)
+          fi
+          echo "Running: ${CMD[*]}"
+          "${CMD[@]}"
+
+      - name: Commit & push updated taxonomy data (config/manual_overrides.yaml untouched)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add kr-stock-taxonomy/data
+          if git diff --cached --quiet; then
+            echo "No taxonomy data changes detected."
+            exit 0
+          fi
+
+          NOW_KST=$(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')
+          git commit -m "chore(taxonomy): weekly KRX full-universe taxonomy refresh (${NOW_KST})"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

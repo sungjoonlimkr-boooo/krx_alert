@@ -1,0 +1,53 @@
+# 사용자 수동 오버라이드 설정 (최우선 순위 · 자동 갱신 시 절대 덮어쓰지 않음)
+#
+# 각 종목코드(6자리 문자열)별로 아래 필드를 자유롭게 지정할 수 있습니다:
+#   - pin_primary_tag: 대표 해시태그 고정 (예: "#AI반도체")
+#   - add_tags:        강제 추가할 해시태그 목록 (자동 태그와 병합)
+#   - remove_tags:     자동 수집된 잡태그 중 강제 제거할 태그 목록
+#   - override_sector: 표준 업종(WICS)을 수동으로 덮어쓸 경우 지정
+#   - lock_tags:       true 설정 시 자동 수집 태그를 무시하고 add_tags만 유지
+#   - note:            사용자 투자 메모 (master.json / CSV / changelog에 보존)
+
+overrides:
+  "005930":
+    pin_primary_tag: "#AI반도체"
+    add_tags:
+      - "#AI반도체"
+      - "#반도체소부장"
+      - "#휴머노이드·로봇"
+    remove_tags:
+      - "#무선충전기술"
+      - "#아이폰"
+    note: "국내 대표 메모리·파운드리·HBM 종합반도체"
+
+  "000660":
+    pin_primary_tag: "#AI반도체"
+    add_tags:
+      - "#AI반도체"
+      - "#반도체소부장"
+    remove_tags:
+      - "#아이폰"
+    note: "HBM 글로벌 선도 메모리 반도체"
+
+  "027360":
+    pin_primary_tag: "#방산·우주항공"
+    add_tags:
+      - "#방산·우주항공"
+      - "#엔터·게임·콘텐츠"
+      - "#생성형AI·SW"
+    note: "창업투자 업종이나 스페이스X·야놀자·AI 스타트업 지분 재료로 주로 반응"
+
+  "100790":
+    pin_primary_tag: "#방산·우주항공"
+    add_tags:
+      - "#방산·우주항공"
+      - "#생성형AI·SW"
+    note: "창업투자 업종 · 스페이스X 및 AI 벤처 지분 모멘텀"
+
+  "307950":
+    pin_primary_tag: "#휴머노이드·로봇"
+    add_tags:
+      - "#휴머노이드·로봇"
+      - "#자율주행·전장"
+      - "#생성형AI·SW"
+    note: "현대차그룹 SW·피지컬 AI·로보틱스 핵심"

@@ -36,6 +36,24 @@ from src.schemas import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_CUSTOM_THEMES_PATH = REPO_ROOT / "config" / "custom_themes.json"
+DEFAULT_TAXONOMY_MASTER_PATH = (
+    REPO_ROOT / "kr-stock-taxonomy" / "data" / "kr_taxonomy_master.json"
+)
+
+
+def load_kr_taxonomy_master(
+    master_path: Path = DEFAULT_TAXONOMY_MASTER_PATH,
+) -> dict[str, dict[str, Any]]:
+    """Load `kr-stock-taxonomy/data/kr_taxonomy_master.json` if present (non-blocking)."""
+    if not master_path.is_file():
+        return {}
+    try:
+        payload = json.loads(master_path.read_text(encoding="utf-8"))
+        stocks = payload.get("stocks")
+        return stocks if isinstance(stocks, dict) else {}
+    except Exception as exc:
+        logger.warning("Failed to load kr_taxonomy_master.json (%s); continuing.", exc)
+        return {}
 
 
 @dataclass
@@ -359,24 +377,35 @@ def classify_ticker_theme(
     theme_dict: dict[str, Any],
     theme_score_map: dict[str, ThemeFlowItem],
     custom_cfg: CustomThemeConfig | None = None,
+    taxonomy_master: dict[str, dict[str, Any]] | None = None,
 ) -> TickerThemeClassification:
     """Resolve `primary_theme`, `official_sector`, `driver_tag`, and transparency breakdown.
 
     Strict priority:
     1) `config/custom_themes.json` -> `ticker_overrides` (`custom_override`)
+       or `kr-stock-taxonomy/config/manual_overrides.yaml` (`has_manual_override`)
     2) Surging ambiguous-sector headline/disclosure match -> `driver_tag` (`narrative_override`)
     3) Highest-heat direction-aligned non-noise theme -> `primary_theme` (`active_theme`)
-    4) Official KRX/Naver industry -> `official_sector` (`official_sector`)
+    4) Official KRX/WICS/Naver industry -> `official_sector` (`official_sector`)
     """
     cfg = custom_cfg or load_custom_theme_config()
     ticker_meta: dict[str, Any] = (theme_dict.get("tickers") or {}).get(code) or {}
+    tax_rec: dict[str, Any] = (taxonomy_master or {}).get(code) or {}
 
     official_sector = (
-        str(ticker_meta.get("official_sector") or "").strip()
+        str(tax_rec.get("naver_industry") or "").strip()
+        or str(ticker_meta.get("official_sector") or "").strip()
+        or str(tax_rec.get("wics_industry_group") or "").strip()
         or fallback_sector.strip()
     )
     raw_themes: list[str] = list(
-        dict.fromkeys([*(ticker_meta.get("themes") or []), *(fallback_themes or [])])
+        dict.fromkeys(
+            [
+                *(ticker_meta.get("themes") or []),
+                *(tax_rec.get("raw_naver_themes") or []),
+                *(fallback_themes or []),
+            ]
+        )
     )
 
     # Build transparency list of all belonging themes sorted by today's heat score
