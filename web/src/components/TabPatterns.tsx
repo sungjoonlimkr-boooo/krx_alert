@@ -12,30 +12,37 @@ import {
   formatPct,
   formatPrice,
   krxBgBadgeClass,
+  matchesThemeFilter,
 } from "../lib/format";
+import {
+  IntradayValueSparkbar,
+  RvolGaugeBar,
+  ThemeHierarchyBadge,
+} from "./MicroFlowVisuals";
 
 interface TabPatternsProps {
   patterns: PatternSection;
+  activeThemeFilter: string | null;
   stockDetails: Record<string, StockDetailPayload>;
   onSelectStock: (code: string) => void;
 }
 
 const DEFAULT_VCP = {
-  maxDist52wAbs: 25, // 52W 고점 대비 -25% 이내
-  maxTight10d: 16, // 최근 10일 변동폭 <= 16%
-  maxVolDryup: 85, // 거래량 건조율 <= 85% (기본 명세 70% 포함)
+  maxDist52wAbs: 25,
+  maxTight10d: 16,
+  maxVolDryup: 85,
 };
 
 const DEFAULT_BREAKOUT = {
-  minVolSurge20d: 150, // 20일 평균 대비 거래량 >= 150%
-  minClosePosPct: 70, // 종가 위치(윗꼬리 필터) >= 70%
-  minTradingValEok: 50, // 최소 거래대금 50억
+  minVolSurge20d: 150,
+  minClosePosPct: 70,
+  minTradingValEok: 50,
 };
 
 const DEFAULT_BASE = {
-  minDrawdown52wAbs: 30, // 52주 고점 대비 최소 -30% 이상 하락
-  maxMaConvPct: 14, // 이평선 수렴폭 <= 14%
-  minAccumSpikes: 1, // 최근 20일 내 거래량 200%+ 양봉 >= 1회
+  minDrawdown52wAbs: 30,
+  maxMaConvPct: 14,
+  minAccumSpikes: 1,
 };
 
 function buildUniverseItem(
@@ -100,6 +107,17 @@ function buildUniverseItem(
     trading_value_100m: detail.trading_value_100m,
     market_cap_100m: detail.market_cap_100m,
     sector_name: detail.sector_name,
+    official_sector: detail.official_sector,
+    primary_theme: detail.primary_theme,
+    theme_source: detail.theme_source,
+    driver_tag: detail.driver_tag,
+    driver_evidence: detail.driver_evidence,
+    value_slots: detail.value_slots,
+    value_deltas: detail.value_deltas,
+    volume_deltas: detail.volume_deltas,
+    value_accel_ratio: detail.value_accel_ratio,
+    rvol_20d: detail.rvol_20d,
+    rvol_projected: detail.rvol_projected,
     summary,
     metrics: m,
   };
@@ -107,13 +125,11 @@ function buildUniverseItem(
 
 export function TabPatterns({
   patterns,
+  activeThemeFilter,
   stockDetails,
   onSelectStock,
 }: TabPatternsProps) {
-  const [activeKind, setActiveKind] = useState<PatternKind>(
-    patterns.scan_mode === "INTRADAY_BREAKOUT" ? "BREAKOUT" : "BREAKOUT"
-  );
-  // Allows toggling between strict backend candidates vs live re-scan of all 180 universe stocks
+  const [activeKind, setActiveKind] = useState<PatternKind>("BREAKOUT");
   const [scanWholeUniverse, setScanWholeUniverse] = useState<boolean>(false);
 
   const [vcpCfg, setVcpCfg] = useState(DEFAULT_VCP);
@@ -161,6 +177,7 @@ export function TabPatterns({
 
     return basePool
       .filter((item) => {
+        if (!matchesThemeFilter(item, activeThemeFilter, stockDetails)) return false;
         const m = item.metrics;
         if (activeKind === "VCP") {
           if (m.dist_from_52w_high_pct < -vcpCfg.maxDist52wAbs) return false;
@@ -174,7 +191,6 @@ export function TabPatterns({
           if (item.trading_value_100m < boCfg.minTradingValEok) return false;
           return true;
         }
-        // BASE
         if (m.dist_from_52w_high_pct > -baseCfg.minDrawdown52wAbs) return false;
         if ((m.ma_convergence_pct ?? 99) > baseCfg.maxMaConvPct) return false;
         if (m.accum_spike_days_20d < baseCfg.minAccumSpikes) return false;
@@ -184,6 +200,7 @@ export function TabPatterns({
   }, [
     activeKind,
     scanWholeUniverse,
+    activeThemeFilter,
     patterns,
     stockDetails,
     vcpCfg,
@@ -199,7 +216,6 @@ export function TabPatterns({
 
   return (
     <div className="space-y-4">
-      {/* Pattern Selector + Universe Scope Toggle + Interactive Sliders */}
       <div className="rounded-xl bg-[#111720] border border-[#1f2a38] p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -278,7 +294,6 @@ export function TabPatterns({
           </div>
         )}
 
-        {/* Real-time Quantitative Filter Sliders */}
         <div className="rounded-lg bg-[#151d28] border border-[#223042] p-3.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-3">
             <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
@@ -366,7 +381,9 @@ export function TabPatterns({
               <label className="space-y-1.5 block">
                 <div className="flex justify-between text-slate-300">
                   <span>윗꼬리 필터 (당일 종가 위치)</span>
-                  <strong className="tnum text-emerald-300">상위 {100 - boCfg.minClosePosPct}% ({boCfg.minClosePosPct}%+)</strong>
+                  <strong className="tnum text-emerald-300">
+                    상위 {100 - boCfg.minClosePosPct}% ({boCfg.minClosePosPct}%+)
+                  </strong>
                 </div>
                 <input
                   type="range"
@@ -461,7 +478,6 @@ export function TabPatterns({
         </div>
       </div>
 
-      {/* Filtered Pattern Candidate Cards / Table */}
       <div className="rounded-xl bg-[#111720] border border-[#1f2a38] overflow-hidden">
         <div className="px-4 py-3 border-b border-[#1f2a38] flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -471,7 +487,7 @@ export function TabPatterns({
             </h3>
           </div>
           <span className="text-[11px] text-slate-400">
-            행 클릭 시 캔들차트 이평선(20/50/150/200) 및 피벗 수평선 표시
+            행 클릭 시 캔들차트 · 4구간 거래대금 콤보 · 20일 거래대금 히스토그램 표시
           </span>
         </div>
 
@@ -485,7 +501,7 @@ export function TabPatterns({
             <thead className="bg-[#151d28] text-slate-400 border-b border-[#223042]">
               <tr>
                 <th scope="col" className="py-2.5 pl-4 pr-2 font-medium">
-                  종목 · 업종
+                  종목 · 주도테마/재료
                 </th>
                 <th scope="col" className="py-2.5 px-2 font-medium text-right">
                   패턴 점수
@@ -497,10 +513,10 @@ export function TabPatterns({
                   피벗 저항선
                 </th>
                 <th scope="col" className="py-2.5 px-2 font-medium text-right">
-                  52주 고점비
+                  거래대금 · 4구간
                 </th>
                 <th scope="col" className="py-2.5 px-2 font-medium text-right">
-                  거래대금
+                  RVOL(20일)
                 </th>
                 <th
                   scope="col"
@@ -514,8 +530,7 @@ export function TabPatterns({
               {displayedItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-slate-400">
-                    현재 슬라이더 조건을 충족하는 종목이 없습니다. 상단 슬라이더를 완화하거나{" "}
-                    <strong>“180종목 전체 원시지표 실시간 탐색”</strong>을 켜보세요.
+                    현재 슬라이더/테마 조건을 충족하는 종목이 없습니다.
                   </td>
                 </tr>
               ) : (
@@ -529,12 +544,14 @@ export function TabPatterns({
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-slate-100">{item.name}</span>
                         <span className="text-[10px] px-1 rounded bg-slate-800 text-slate-400 tnum">
-                          {item.market}
+                          {item.code} · {item.market}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400">
-                        <span className="tnum">{item.code}</span>
-                        {item.sector_name ? ` · ${item.sector_name}` : ""}
+                      <div className="mt-1">
+                        <ThemeHierarchyBadge
+                          item={item}
+                          fallbackSector={item.sector_name}
+                        />
                       </div>
                     </td>
                     <td className="py-3 px-2 text-right tnum">
@@ -566,11 +583,22 @@ export function TabPatterns({
                         </div>
                       )}
                     </td>
-                    <td className="py-3 px-2 text-right tnum text-slate-300 whitespace-nowrap">
-                      {formatPct(item.metrics.dist_from_52w_high_pct, 1)}
+                    <td className="py-3 px-2 text-right whitespace-nowrap">
+                      <div className="tnum font-semibold text-slate-200">
+                        {formatEok(item.trading_value_100m)}
+                      </div>
+                      <div className="mt-1 flex justify-end">
+                        <IntradayValueSparkbar
+                          valueDeltas={item.value_deltas}
+                          accelRatio={item.value_accel_ratio}
+                        />
+                      </div>
                     </td>
-                    <td className="py-3 px-2 text-right tnum text-slate-200 whitespace-nowrap">
-                      {formatEok(item.trading_value_100m)}
+                    <td className="py-3 px-2 text-right whitespace-nowrap">
+                      <RvolGaugeBar
+                        rvol={item.rvol_20d}
+                        projectedRvol={item.rvol_projected}
+                      />
                     </td>
                     <td className="py-3 pl-2 pr-4 text-slate-300 hidden lg:table-cell max-w-md">
                       {item.summary}

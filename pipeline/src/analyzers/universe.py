@@ -59,6 +59,7 @@ class UniverseFunnelOutput:
     trading_value_top_all: list[RankedStockItem]
     volume_surge_top_all: list[RankedStockItem]
     candidates: dict[str, CandidateStockBundle]
+    all_quotes_by_code: dict[str, RankedStockItem] = field(default_factory=dict)
 
 
 def _enrich_sector_tags(
@@ -254,8 +255,11 @@ def build_two_stage_universe(
     # ------------------------------------------------------------------
     # Stage 2: Parallel OHLCV (250d) + Investor Trend (20d) + News/Disclosures
     # ------------------------------------------------------------------
-    # Fetch news/disclosures/overview for top 65 priority candidates to keep batch < 75s
-    catalyst_target_codes = {b.code for b in sorted_bundles[:65]}
+    # Fetch news/disclosures for top 65 priority candidates PLUS any surging stock (>= +3.8%)
+    # so ambiguous-sector driver_tag extraction never misses a mover
+    catalyst_target_codes = {b.code for b in sorted_bundles[:65]} | {
+        b.code for b in sorted_bundles if b.base_quote.change_pct >= 3.8
+    }
 
     def _enrich_bundle(bundle: CandidateStockBundle) -> None:
         bundle.ohlcv_df = provider.fetch_daily_ohlcv(
@@ -312,8 +316,27 @@ def build_two_stage_universe(
             except Exception as exc:
                 logger.warning("Non-fatal Stage 2 ticker enrichment error: %s", exc)
 
+    all_quotes_by_code: dict[str, RankedStockItem] = {}
+    for q_item in (
+        *kospi_tv,
+        *kosdaq_tv,
+        *kospi_vs,
+        *kosdaq_vs,
+        *kospi_for,
+        *kosdaq_for,
+        *kospi_inst,
+        *kosdaq_inst,
+    ):
+        if q_item.code not in all_quotes_by_code or (
+            all_quotes_by_code[q_item.code].trading_value_100m <= 0 < q_item.trading_value_100m
+        ):
+            all_quotes_by_code[q_item.code] = q_item
+    for code, b in compressed.items():
+        all_quotes_by_code[code] = b.base_quote
+
     return UniverseFunnelOutput(
         trading_value_top_all=trading_value_merged,
         volume_surge_top_all=volume_surge_merged,
         candidates=compressed,
+        all_quotes_by_code=all_quotes_by_code,
     )

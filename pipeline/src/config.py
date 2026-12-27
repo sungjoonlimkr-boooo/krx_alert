@@ -66,8 +66,8 @@ class HttpConfig:
 class FunnelConfig:
     """2-stage candidate universe funnel thresholds."""
 
-    top_trading_value_per_market: int = 45
-    top_volume_surge_per_market: int = 35
+    top_trading_value_per_market: int = 90
+    top_volume_surge_per_market: int = 45
     top_foreign_buy_per_market: int = 30
     top_inst_buy_per_market: int = 30
     top_sectors_count: int = 12

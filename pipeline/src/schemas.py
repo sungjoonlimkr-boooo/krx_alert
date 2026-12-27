@@ -2,6 +2,8 @@
 
 Matches `web/src/types/snapshot.ts` 1:1 so the static JSON emitted by Python
 is consumed directly by the React + TypeScript frontend without transformation.
+All v1.1 extension fields define non-breaking defaults so older `{slot}.json`
+files and early 10:00 snapshots deserialize cleanly.
 """
 
 from __future__ import annotations
@@ -18,12 +20,51 @@ ConfluencePillar = Literal["MONEY_FLOW", "SECTOR", "SMART_MONEY", "PATTERN", "CA
 SmartMoneyBadge = Literal["DUAL_BUY", "ACCUM_STREAK", "MCAP_INTENSITY", "FLOW_REVERSAL"]
 PatternKind = Literal["VCP", "BREAKOUT", "BASE"]
 DisclosureSentiment = Literal["BULLISH", "CAUTION", "NEUTRAL"]
+ThemeSource = Literal[
+    "custom_override",
+    "narrative_override",
+    "active_theme",
+    "official_sector",
+]
 
 
 class StrictSchema(BaseModel):
-    """Base model forbidding silent extra fields and enforcing clean JSON serialization."""
+    """Base model allowing safe schema evolution while enforcing clean JSON serialization."""
 
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+
+# ---------------------------------------------------------------------------
+# Shared Mixin: Theme Attribution + Intraday Flow Acceleration & RVOL
+# ---------------------------------------------------------------------------
+
+
+class StockEnrichmentMixin(StrictSchema):
+    """Non-breaking v1.1 fields attached to stock rows and detail payloads."""
+
+    official_sector: str = ""
+    primary_theme: str = ""
+    theme_source: ThemeSource = "official_sector"
+    driver_tag: str | None = None
+    driver_evidence: str | None = None
+
+    # Intraday 4-slot time-series ([10:00, 12:00, 14:00, 16:00], unreached slots = None)
+    value_slots: list[float | None] = Field(default_factory=list)
+    value_deltas: list[float | None] = Field(default_factory=list)
+    volume_deltas: list[int | None] = Field(default_factory=list)
+    slot_change_pcts: list[float | None] = Field(default_factory=list)
+    value_accel_ratio: float | None = Field(
+        default=None,
+        description="Current slot value delta / previous slot value delta (>= 1.5 indicates acceleration)",
+    )
+    rvol_20d: float | None = Field(
+        default=None,
+        description="Current volume / 20-day average daily volume multiple (e.g. 2.4 = 2.4x)",
+    )
+    rvol_projected: float | None = Field(
+        default=None,
+        description="Time-of-day normalized projected full-day RVOL multiple",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -43,7 +84,7 @@ class SectionWarning(StrictSchema):
 class SnapshotMeta(StrictSchema):
     """Header metadata for a single snapshot file."""
 
-    schema_version: str = "1.0.0"
+    schema_version: str = "1.1.0"
     date: str = Field(..., description="Trading date in YYYY-MM-DD (KST)")
     slot: SlotCode
     slot_label: str
@@ -137,11 +178,11 @@ class MarketPulse(StrictSchema):
 
 
 # ---------------------------------------------------------------------------
-# 2. Confluence Radar (Top Integrated Signal Summary)
+# 2. Confluence Radar & Theme Money Flow Map
 # ---------------------------------------------------------------------------
 
 
-class ConfluenceItem(StrictSchema):
+class ConfluenceItem(StockEnrichmentMixin):
     """Stock satisfying >= 2 independent signal pillars simultaneously."""
 
     code: str
@@ -163,12 +204,48 @@ class ConfluenceItem(StrictSchema):
     delta: DeltaInfo | None = None
 
 
+class SectorLeaderStock(StrictSchema):
+    """Representative leader stock inside an industry or theme."""
+
+    code: str
+    name: str
+    market: MarketType = "KOSPI"
+    price: float
+    change_pct: float
+    trading_value_100m: float
+
+
+class ThemeFlowItem(StrictSchema):
+    """Snapshot-level theme heat & slot money-flow acceleration item (`theme_flows[]`)."""
+
+    theme_name: str
+    theme_code: str = ""
+    theme_heat_score: float = Field(..., ge=0.0, le=100.0)
+    stock_count: int
+    advancing_count: int
+    total_trading_value: float = Field(
+        ...,
+        description="Theme aggregate trading value today in 억원 (100M KRW)",
+    )
+    slot_value_delta: float = Field(
+        default=0.0,
+        description="Net increase in theme trading value vs prior intraday slot in 억원",
+    )
+    slot_value_delta_pct: float | None = Field(
+        default=None,
+        description="Percentage increase in theme trading value vs prior intraday slot",
+    )
+    avg_change_pct: float
+    is_noise: bool = False
+    top_leaders: list[SectorLeaderStock] = Field(default_factory=list)
+
+
 # ---------------------------------------------------------------------------
 # 3. Tab 1 — Money Flow & Sector Rotation
 # ---------------------------------------------------------------------------
 
 
-class RankedStockItem(StrictSchema):
+class RankedStockItem(StockEnrichmentMixin):
     """Row item for Top Trading Value & Volume Surge tables."""
 
     code: str
@@ -196,17 +273,6 @@ class RankedStockItem(StrictSchema):
     delta: DeltaInfo | None = None
 
 
-class SectorLeaderStock(StrictSchema):
-    """Representative leader stock inside an industry or theme."""
-
-    code: str
-    name: str
-    market: MarketType = "KOSPI"
-    price: float
-    change_pct: float
-    trading_value_100m: float
-
-
 class SectorMomentumItem(StrictSchema):
     """Ranked sector/theme with normalized Money Flow Score."""
 
@@ -220,6 +286,7 @@ class SectorMomentumItem(StrictSchema):
     total_count: int
     breadth_ratio: float = Field(..., ge=0.0, le=1.0)
     total_trading_value_100m: float
+    slot_value_delta_100m: float = 0.0
     money_flow_score: float = Field(..., ge=0.0, le=100.0)
     leaders: list[SectorLeaderStock] = Field(default_factory=list)
     delta: DeltaInfo | None = None
@@ -250,7 +317,7 @@ class InvestorFlowPoint(StrictSchema):
     cum_inst_qty: int = 0
 
 
-class SmartMoneyStockItem(StrictSchema):
+class SmartMoneyStockItem(StockEnrichmentMixin):
     """Stock flagged by foreign / institutional accumulation signals."""
 
     code: str
@@ -328,7 +395,7 @@ class PatternMetrics(StrictSchema):
     ma200_slope_pct: float | None = None
 
 
-class PatternStockItem(StrictSchema):
+class PatternStockItem(StockEnrichmentMixin):
     """Candidate detected by VCP, Breakout, or Base scanner."""
 
     code: str
@@ -439,7 +506,26 @@ class PriceLineSpec(StrictSchema):
     kind: Literal["PIVOT", "RESISTANCE", "SUPPORT"] = "PIVOT"
 
 
-class StockDetailPayload(StrictSchema):
+class DailyVolHistoryPoint(StrictSchema):
+    """Lightweight 20-day volume & trading value point for Detail Drawer histogram."""
+
+    date: str
+    close_chg_pct: float
+    volume: int
+    trading_value: float = Field(..., description="Daily trading value in 억원")
+
+
+class StockThemeScoreRef(StrictSchema):
+    """Per-theme heat transparency badge inside the Stock Detail Drawer."""
+
+    theme_name: str
+    theme_heat_score: float = 0.0
+    avg_change_pct: float = 0.0
+    is_noise: bool = False
+    is_selected: bool = False
+
+
+class StockDetailPayload(StockEnrichmentMixin):
     """Per-stock drawer bundle keyed by 6-digit stock code."""
 
     code: str
@@ -448,9 +534,12 @@ class StockDetailPayload(StrictSchema):
     security_type: SecurityType = "STOCK"
     sector_name: str = ""
     themes: list[str] = Field(default_factory=list)
+    belonging_themes: list[StockThemeScoreRef] = Field(default_factory=list)
+    daily_vol_history: list[DailyVolHistoryPoint] = Field(default_factory=list)
     price: float
     change: float = 0.0
     change_pct: float
+    volume: int = 0
     trading_value_100m: float = 0.0
     market_cap_100m: float = 0.0
     foreign_hold_pct: float = 0.0
@@ -476,6 +565,7 @@ class MarketSnapshot(StrictSchema):
 
     meta: SnapshotMeta
     market_pulse: MarketPulse
+    theme_flows: list[ThemeFlowItem] = Field(default_factory=list)
     confluence_radar: list[ConfluenceItem] = Field(default_factory=list)
     money_flow: MoneyFlowSection
     smart_money: SmartMoneySection

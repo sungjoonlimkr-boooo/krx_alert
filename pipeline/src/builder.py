@@ -13,12 +13,18 @@ import datetime as dt
 import json
 import logging
 import re
+import shutil
 import time
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, TypeVar, cast
 
 from src.analyzers.confluence import BADGE_KO_LABELS, build_confluence_radar
 from src.analyzers.delta import apply_intraday_deltas, load_prior_same_day_snapshots
+from src.analyzers.flow_metrics import (
+    TickerFlowMetrics,
+    build_prior_slot_lookup,
+    compute_ticker_flow_metrics,
+)
 from src.analyzers.narrative import (
     NarrativeScanOutput,
     analyze_narrative_and_catalysts,
@@ -27,7 +33,13 @@ from src.analyzers.narrative import (
 from src.analyzers.patterns import PatternScanOutput, analyze_patterns
 from src.analyzers.sectors import SectorAnalysisResult, analyze_sectors
 from src.analyzers.smart_money import analyze_smart_money
-from src.analyzers.universe import CandidateStockBundle, UniverseFunnelOutput, build_two_stage_universe
+from src.analyzers.theme_classifier import (
+    TickerThemeClassification,
+    classify_ticker_theme,
+    compute_theme_flows,
+    load_custom_theme_config,
+)
+from src.analyzers.universe import UniverseFunnelOutput, build_two_stage_universe
 from src.config import (
     KST,
     ORDERED_SLOTS,
@@ -44,18 +56,69 @@ from src.schemas import (
     ManifestSlotEntry,
     MarketSnapshot,
     MoneyFlowSection,
+    NarrativeSection,
     OhlcvBar,
+    PatternSection,
     RankedStockItem,
     SectionWarning,
     SmartMoneySection,
     SnapshotManifest,
     SnapshotMeta,
     StockDetailPayload,
+    StockEnrichmentMixin,
+    ThemeFlowItem,
 )
+from src.scrapers.build_theme_dict import load_theme_dictionary
 from src.utils.calendar_krx import is_krx_trading_day
 
 logger = logging.getLogger(__name__)
 DATE_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TEnriched = TypeVar("TEnriched", bound=StockEnrichmentMixin)
+
+
+def _enrichment_dict(
+    tc: TickerThemeClassification | None,
+    fm: TickerFlowMetrics | None,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {}
+    if tc is not None:
+        display_sector = tc.driver_tag or tc.primary_theme or tc.official_sector
+        payload.update(
+            {
+                "official_sector": tc.official_sector,
+                "primary_theme": tc.primary_theme,
+                "theme_source": tc.theme_source,
+                "driver_tag": tc.driver_tag,
+                "driver_evidence": tc.driver_evidence,
+                "sector_name": display_sector,
+            }
+        )
+    if fm is not None:
+        payload.update(
+            {
+                "value_slots": fm.value_slots,
+                "value_deltas": fm.value_deltas,
+                "volume_deltas": fm.volume_deltas,
+                "slot_change_pcts": fm.slot_change_pcts,
+                "value_accel_ratio": fm.value_accel_ratio,
+                "rvol_20d": fm.rvol_20d,
+                "rvol_projected": fm.rvol_projected,
+            }
+        )
+    return payload
+
+
+def _apply_stock_enrichment(
+    item: TEnriched,
+    code: str,
+    theme_map: dict[str, TickerThemeClassification],
+    flow_map: dict[str, TickerFlowMetrics],
+) -> TEnriched:
+    updates = _enrichment_dict(theme_map.get(code), flow_map.get(code))
+    # Only pass `sector_name` if the target model defines it (all stock models do)
+    if "sector_name" in updates and "sector_name" not in type(item).model_fields:
+        updates.pop("sector_name", None)
+    return item.model_copy(update=updates)
 
 
 def _assemble_stock_details(
@@ -64,6 +127,8 @@ def _assemble_stock_details(
     pattern_out: PatternScanOutput,
     narrative_out: NarrativeScanOutput,
     ai_briefings: dict[str, list[str]],
+    theme_map: dict[str, TickerThemeClassification],
+    flow_map: dict[str, TickerFlowMetrics],
     *,
     drawer_bars: int = 160,
 ) -> dict[str, StockDetailPayload]:
@@ -87,13 +152,22 @@ def _assemble_stock_details(
                     )
                 )
 
+        tc = theme_map.get(code)
+        fm = flow_map.get(code)
+
         tags: list[str] = []
+        if tc and tc.driver_tag:
+            tags.append(f"재료:{tc.driver_tag}")
         if bundle.in_trading_value_top:
             tags.append("거래대금 TOP")
         if bundle.in_volume_surge_top:
             tags.append("거래량 급증")
+        if fm and (fm.value_accel_ratio or 0.0) >= 1.5:
+            tags.append(f"자금가속 {fm.value_accel_ratio:.1f}x")
+        if fm and (fm.rvol_20d or 0.0) >= 2.5:
+            tags.append(f"RVOL {fm.rvol_20d:.1f}x")
         if bundle.in_leading_sector:
-            tags.append("주도섹터")
+            tags.append("주도테마")
         sm_item = sm_by_code.get(code)
         if sm_item:
             tags.extend(BADGE_KO_LABELS[b] for b in sm_item.badges)
@@ -104,17 +178,25 @@ def _assemble_stock_details(
 
         dedup_tags = list(dict.fromkeys(tags))
         ov = bundle.overview
+        enrich = _enrichment_dict(tc, fm)
+        display_sector = enrich.pop(
+            "sector_name",
+            q.sector_name or (q.themes[0] if q.themes else ""),
+        )
 
         details[code] = StockDetailPayload(
             code=code,
             name=bundle.name,
             market=bundle.market,
             security_type=q.security_type,
-            sector_name=q.sector_name or (q.themes[0] if q.themes else ""),
-            themes=q.themes,
+            sector_name=display_sector,
+            themes=[r.theme_name for r in tc.belonging_themes] if tc and tc.belonging_themes else q.themes,
+            belonging_themes=tc.belonging_themes if tc else [],
+            daily_vol_history=fm.daily_vol_history if fm else [],
             price=q.price,
             change=q.change,
             change_pct=q.change_pct,
+            volume=q.volume,
             trading_value_100m=q.trading_value_100m,
             market_cap_100m=q.market_cap_100m,
             foreign_hold_pct=q.foreign_hold_pct or (ov.foreign_hold_pct if ov else 0.0),
@@ -128,26 +210,35 @@ def _assemble_stock_details(
             disclosures=bundle.disclosures[:8],
             news=bundle.news[:8],
             ai_briefing=ai_briefings.get(code),
+            **enrich,
         )
 
     # Lightweight drawer fallback entries for ETF/ETN/SPAC rows visible when user unchecks exclusion
     def _ensure_fallback_entry(item: RankedStockItem) -> None:
         if item.code in details:
             return
+        tc = theme_map.get(item.code)
+        fm = flow_map.get(item.code)
+        enrich = _enrichment_dict(tc, fm)
+        display_sector = enrich.pop("sector_name", item.sector_name or item.security_type)
         details[item.code] = StockDetailPayload(
             code=item.code,
             name=item.name,
             market=item.market,
             security_type=item.security_type,
-            sector_name=item.sector_name or item.security_type,
+            sector_name=display_sector,
             themes=item.themes,
+            belonging_themes=tc.belonging_themes if tc else [],
+            daily_vol_history=fm.daily_vol_history if fm else [],
             price=item.price,
             change=item.change,
             change_pct=item.change_pct,
+            volume=item.volume,
             trading_value_100m=item.trading_value_100m,
             market_cap_100m=item.market_cap_100m,
             foreign_hold_pct=item.foreign_hold_pct,
             signal_tags=[item.security_type],
+            **enrich,
         )
 
     for r_item in (*funnel_out.trading_value_top_all, *funnel_out.volume_surge_top_all):
@@ -172,8 +263,6 @@ def rebuild_manifest(
     prune_expired: bool = True,
 ) -> SnapshotManifest:
     """Scan `output_dir/YYYY-MM-DD/{slot}.json`, prune >20d dirs, and write `manifest.json`."""
-    import shutil
-
     all_date_dirs = sorted(
         [p for p in output_dir.iterdir() if p.is_dir() and DATE_DIR_RE.match(p.name)],
         key=lambda p: p.name,
@@ -184,7 +273,11 @@ def rebuild_manifest(
     if prune_expired and len(all_date_dirs) > max_trading_days:
         for stale_dir in all_date_dirs[max_trading_days:]:
             shutil.rmtree(stale_dir, ignore_errors=True)
-            logger.info("Pruned expired snapshot directory (> %d trading days): %s", max_trading_days, stale_dir.name)
+            logger.info(
+                "Pruned expired snapshot directory (> %d trading days): %s",
+                max_trading_days,
+                stale_dir.name,
+            )
 
     date_entries: list[ManifestDateEntry] = []
     for d_dir in date_dirs:
@@ -274,19 +367,27 @@ def build_snapshot(
     )
 
     warnings: list[SectionWarning] = []
+    date_dir = cfg.output_dir / date_str
+    prior_snaps = load_prior_same_day_snapshots(date_dir, resolved_slot)
+    prior_slot_lookup = build_prior_slot_lookup(prior_snaps)
+
+    # Load cached master theme dictionary (auto-rebuilds only if missing or >= 7 days old)
+    theme_dict = load_theme_dictionary(auto_build_if_stale=True, max_age_days=7)
+    custom_theme_cfg = load_custom_theme_config()
 
     # 2. Market Pulse
     market_pulse, market_status = data_provider.fetch_market_pulse(
         is_market_close=slot_def.is_market_close
     )
 
-    # 3. Leading Sectors & Money Flow Score
+    # 3. Leading Sectors & Full Theme Summary List (3 JSON calls for all 264 themes)
     try:
         sector_res = analyze_sectors(
             data_provider,
             top_k=cfg.funnel.top_sectors_count,
             leaders_per_sector=cfg.funnel.leaders_per_sector,
         )
+        all_live_themes = data_provider.fetch_sector_groups("THEME", limit=300)
     except Exception as exc:
         logger.exception("Sector analysis degraded: %s", exc)
         warnings.append(
@@ -297,16 +398,135 @@ def build_snapshot(
             )
         )
         sector_res = SectorAnalysisResult()
+        all_live_themes = []
 
     # 4. Two-Stage Candidate Universe Funnel
     funnel_out = build_two_stage_universe(data_provider, sector_res, cfg.funnel)
 
-    # 5. Smart Money (4-badge scanner + 20d cumulative trend)
+    # Merge top sector constituent quotes into `all_quotes_by_code` for thorough theme flow totals
+    for member in sector_res.constituent_pool:
+        if member.code not in funnel_out.all_quotes_by_code and not member.is_etf_etn_spac:
+            funnel_out.all_quotes_by_code[member.code] = RankedStockItem(
+                code=member.code,
+                name=member.name,
+                market=member.market,
+                price=member.price,
+                change=0.0,
+                change_pct=member.change_pct,
+                volume=member.volume,
+                trading_value_100m=member.trading_value_100m,
+            )
+
+    # 5. Compute Snapshot-wide Theme Heat Scores & Money Flow Deltas (`theme_flows[]`)
+    prior_theme_flows: list[ThemeFlowItem] | None = (
+        prior_snaps[-1].theme_flows if (prior_snaps and prior_snaps[-1].theme_flows) else None
+    )
+    immediate_prior_vals: dict[str, float] | None = None
+    if prior_snaps and not prior_theme_flows:
+        prev_slot_code = prior_snaps[-1].meta.slot
+        if prev_slot_code in prior_slot_lookup:
+            immediate_prior_vals = prior_slot_lookup[prev_slot_code][0]
+
+    top_theme_flows, all_theme_score_map = compute_theme_flows(
+        all_live_themes,
+        theme_dict,
+        funnel_out.all_quotes_by_code,
+        prior_theme_flows=prior_theme_flows,
+        prior_quote_values=immediate_prior_vals,
+        custom_cfg=custom_theme_cfg,
+        top_flow_limit=36,
+    )
+    hot_theme_names = {tf.theme_name for tf in top_theme_flows[:12]}
+
+    # 6. Intraday 4-Slot Value/Volume Deltas, RVOL & Dynamic Theme/Driver Attribution
+    flow_metrics_by_code: dict[str, TickerFlowMetrics] = {}
+    theme_class_by_code: dict[str, TickerThemeClassification] = {}
+
+    for code, bundle in funnel_out.candidates.items():
+        q = bundle.base_quote
+        fm = compute_ticker_flow_metrics(
+            code,
+            current_slot=resolved_slot,
+            current_value_100m=q.trading_value_100m,
+            current_volume=q.volume,
+            current_change_pct=q.change_pct,
+            prev_day_volume=q.prev_volume,
+            ohlcv_df=bundle.ohlcv_df,
+            trading_date=date_str,
+            prior_slot_maps=prior_slot_lookup,
+        )
+        flow_metrics_by_code[code] = fm
+
+        tc = classify_ticker_theme(
+            code,
+            change_pct=q.change_pct,
+            rvol_20d=fm.rvol_20d,
+            rvol_projected=fm.rvol_projected,
+            fallback_sector=q.sector_name,
+            fallback_themes=q.themes,
+            news=bundle.news,
+            disclosures=bundle.disclosures,
+            theme_dict=theme_dict,
+            theme_score_map=all_theme_score_map,
+            custom_cfg=custom_theme_cfg,
+        )
+        theme_class_by_code[code] = tc
+        bundle.base_quote = _apply_stock_enrichment(
+            q, code, theme_class_by_code, flow_metrics_by_code
+        )
+        if tc.primary_theme in hot_theme_names or tc.driver_tag:
+            bundle.in_leading_sector = True
+
+    # Also compute theme & flow metrics for non-candidate rows in Tab 1 tables (e.g., ETFs or rank 40~60)
+    for r_item in (*funnel_out.trading_value_top_all, *funnel_out.volume_surge_top_all):
+        if r_item.code not in flow_metrics_by_code:
+            flow_metrics_by_code[r_item.code] = compute_ticker_flow_metrics(
+                r_item.code,
+                current_slot=resolved_slot,
+                current_value_100m=r_item.trading_value_100m,
+                current_volume=r_item.volume,
+                current_change_pct=r_item.change_pct,
+                prev_day_volume=r_item.prev_volume,
+                trading_date=date_str,
+                prior_slot_maps=prior_slot_lookup,
+            )
+        if r_item.code not in theme_class_by_code:
+            fm_r = flow_metrics_by_code[r_item.code]
+            theme_class_by_code[r_item.code] = classify_ticker_theme(
+                r_item.code,
+                change_pct=r_item.change_pct,
+                rvol_20d=fm_r.rvol_20d,
+                rvol_projected=fm_r.rvol_projected,
+                fallback_sector=r_item.sector_name or r_item.security_type,
+                fallback_themes=r_item.themes,
+                theme_dict=theme_dict,
+                theme_score_map=all_theme_score_map,
+                custom_cfg=custom_theme_cfg,
+            )
+
+    funnel_out.trading_value_top_all = [
+        _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+        for x in funnel_out.trading_value_top_all
+    ]
+    funnel_out.volume_surge_top_all = [
+        _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+        for x in funnel_out.volume_surge_top_all
+    ]
+
+    # 7. Smart Money (4-badge scanner + 20d cumulative trend)
     try:
         smart_money = analyze_smart_money(
             funnel_out.candidates,
             trading_date=date_str,
             is_market_close=slot_def.is_market_close,
+        )
+        smart_money = smart_money.model_copy(
+            update={
+                "items": [
+                    _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+                    for x in smart_money.items
+                ]
+            }
         )
     except Exception as exc:
         logger.exception("Smart money scan degraded: %s", exc)
@@ -319,13 +539,29 @@ def build_snapshot(
         )
         smart_money = SmartMoneySection(is_provisional=not slot_def.is_market_close)
 
-    # 6. Technical Pattern Engine (Intraday Breakout vs EOD Full VCP/Breakout/Base)
+    # 8. Technical Pattern Engine (Intraday Breakout vs EOD Full VCP/Breakout/Base)
     try:
         pattern_out = analyze_patterns(
             funnel_out.candidates,
             trading_date=date_str,
             slot=resolved_slot,
             is_market_close=slot_def.is_market_close,
+        )
+        pattern_out.section = pattern_out.section.model_copy(
+            update={
+                "vcp_candidates": [
+                    _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+                    for x in pattern_out.section.vcp_candidates
+                ],
+                "breakout_candidates": [
+                    _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+                    for x in pattern_out.section.breakout_candidates
+                ],
+                "base_candidates": [
+                    _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+                    for x in pattern_out.section.base_candidates
+                ],
+            }
         )
     except Exception as exc:
         logger.exception("Pattern scan degraded: %s", exc)
@@ -336,15 +572,13 @@ def build_snapshot(
                 message=f"Pattern scanner degraded: {exc}",
             )
         )
-        from src.schemas import PatternSection
-
         pattern_out = PatternScanOutput(
             section=PatternSection(
                 scan_mode="FULL_EOD" if slot_def.is_market_close else "INTRADAY_BREAKOUT"
             )
         )
 
-    # 7. Disclosures & Top 5 News Narratives
+    # 9. Disclosures & Top 5 News Narratives
     dart_provider = OpenDartProvider(api_key=cfg.dart_api_key, http_config=cfg.http)
     try:
         narrative_out = analyze_narrative_and_catalysts(
@@ -362,18 +596,19 @@ def build_snapshot(
                 message=f"Narrative & disclosure scan degraded: {exc}",
             )
         )
-        from src.schemas import NarrativeSection
-
         narrative_out = NarrativeScanOutput(section=NarrativeSection())
 
-    # 8. Confluence Radar (2+ simultaneous pillars) + Optional Gemini 3-line Briefing
-    confluence_raw = build_confluence_radar(
-        funnel_out.candidates,
-        sector_res,
-        smart_money,
-        pattern_out,
-        narrative_out,
-    )
+    # 10. Confluence Radar (2+ simultaneous pillars) + Optional Gemini 3-line Briefing
+    confluence_raw = [
+        _apply_stock_enrichment(x, x.code, theme_class_by_code, flow_metrics_by_code)
+        for x in build_confluence_radar(
+            funnel_out.candidates,
+            sector_res,
+            smart_money,
+            pattern_out,
+            narrative_out,
+        )
+    ]
 
     ai_briefings: dict[str, list[str]] = {}
     if slot_def.is_market_close and cfg.gemini_api_key:
@@ -391,9 +626,7 @@ def build_snapshot(
                 for item in confluence_raw
             ]
 
-    # 9. Slot-over-Slot Delta Tracking
-    date_dir = cfg.output_dir / date_str
-    prior_snaps = load_prior_same_day_snapshots(date_dir, resolved_slot)
+    # 11. Slot-over-Slot Delta Tracking
     (
         tv_with_delta,
         vs_with_delta,
@@ -410,13 +643,15 @@ def build_snapshot(
         prior_snapshots=prior_snaps,
     )
 
-    # 10. Slide-over Detail Drawer Bundles
+    # 12. Slide-over Detail Drawer Bundles
     stock_details = _assemble_stock_details(
         funnel_out,
         smart_money,
         pattern_out,
         narrative_out,
         ai_briefings,
+        theme_class_by_code,
+        flow_metrics_by_code,
         drawer_bars=cfg.funnel.drawer_ohlcv_bars,
     )
 
@@ -438,6 +673,7 @@ def build_snapshot(
             warnings=warnings,
         ),
         market_pulse=market_pulse,
+        theme_flows=top_theme_flows,
         confluence_radar=conf_with_delta,
         money_flow=MoneyFlowSection(
             trading_value_top=tv_with_delta,
@@ -450,8 +686,7 @@ def build_snapshot(
         stock_details=stock_details,
     )
 
-    # 11. Persist `{slot}.json`, `latest.json`, and `manifest.json`
-    # Compact serialization cuts file size by ~65% (~2.4MB raw / ~400KB gzipped) for instant mobile loads
+    # 13. Persist `{slot}.json`, `latest.json`, and `manifest.json`
     serialized = snapshot.model_dump_json()
     slot_path = date_dir / f"{resolved_slot}.json"
     latest_path = cfg.output_dir / "latest.json"
@@ -466,10 +701,11 @@ def build_snapshot(
     )
 
     logger.info(
-        "Snapshot saved in %.2fs -> %s (universe=%d, confluence=%d, vcp=%d, breakout=%d, base=%d, manifest_days=%d)",
+        "Snapshot saved in %.2fs -> %s (universe=%d, themes=%d, confluence=%d, vcp=%d, breakout=%d, base=%d, manifest_days=%d)",
         elapsed_sec,
         slot_path,
         snapshot.meta.universe_size,
+        len(snapshot.theme_flows),
         len(snapshot.confluence_radar),
         len(snapshot.patterns.vcp_candidates),
         len(snapshot.patterns.breakout_candidates),
@@ -531,7 +767,7 @@ def main() -> None:
         print(
             f"Generated {snap.meta.date}/{snap.meta.slot}.json & latest.json "
             f"in {snap.meta.elapsed_sec:.2f}s (universe={snap.meta.universe_size}, "
-            f"confluence={len(snap.confluence_radar)})"
+            f"themes={len(snap.theme_flows)}, confluence={len(snap.confluence_radar)})"
         )
 
 

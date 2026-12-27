@@ -17,6 +17,7 @@ import {
   fetchSlotSnapshot,
 } from "./lib/dataClient";
 import { MarketPulseHeader } from "./components/MarketPulseHeader";
+import { ThemeMoneyFlowMap } from "./components/ThemeMoneyFlowMap";
 import { ConfluenceRadar } from "./components/ConfluenceRadar";
 import { TabMoneyFlow } from "./components/TabMoneyFlow";
 import { TabSmartMoney } from "./components/TabSmartMoney";
@@ -33,6 +34,7 @@ export function App() {
   const [selectedSlot, setSelectedSlot] = useState<SlotCode>("1600");
   const [activeTab, setActiveTab] = useState<ActiveTabId>("money_flow");
   const [selectedStockCode, setSelectedStockCode] = useState<string | null>(null);
+  const [activeThemeFilter, setActiveThemeFilter] = useState<string | null>(null);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [switchingSlot, setSwitchingSlot] = useState<boolean>(false);
@@ -79,6 +81,9 @@ export function App() {
       try {
         const nextSnap = await fetchSlotSnapshot(date, slot);
         setSnapshot(nextSnap);
+        if (date !== selectedDate) {
+          setActiveThemeFilter(null);
+        }
         setSelectedDate(nextSnap.meta.date);
         setSelectedSlot(nextSnap.meta.slot);
       } catch (err) {
@@ -89,7 +94,7 @@ export function App() {
         setSwitchingSlot(false);
       }
     },
-    [snapshot]
+    [snapshot, selectedDate]
   );
 
   const handleOpenStock = useCallback((code: string) => {
@@ -136,7 +141,7 @@ export function App() {
     {
       id: "money_flow",
       label: "자금 유입 · 주도 섹터",
-      badgeCount: snapshot.money_flow.leading_sectors.length,
+      badgeCount: snapshot.theme_flows?.length || snapshot.money_flow.leading_sectors.length,
       icon: BarChart2,
     },
     {
@@ -182,10 +187,21 @@ export function App() {
           </div>
         )}
 
+        {/* 3-1. Top Collapsible Theme Money Flow Map (Treemap + Delta Bar Chart + Click-to-Filter) */}
+        <ThemeMoneyFlowMap
+          themeFlows={snapshot.theme_flows}
+          fallbackSectors={snapshot.money_flow.leading_sectors}
+          activeThemeFilter={activeThemeFilter}
+          onSelectThemeFilter={setActiveThemeFilter}
+          hasPriorSlot={snapshot.meta.previous_slot !== null}
+        />
+
         {/* Top Summary: Confluence Signal Radar */}
         <ConfluenceRadar
           items={snapshot.confluence_radar}
           isMarketClose={snapshot.meta.is_market_close}
+          activeThemeFilter={activeThemeFilter}
+          stockDetails={snapshot.stock_details}
           onSelectStock={handleOpenStock}
         />
 
@@ -227,25 +243,27 @@ export function App() {
         </div>
 
         {/* Active Tab Panel */}
-        <div
-          role="tabpanel"
-          aria-labelledby={`tab-${activeTab}`}
-        >
+        <div role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
           {activeTab === "money_flow" && (
             <TabMoneyFlow
               data={snapshot.money_flow}
+              activeThemeFilter={activeThemeFilter}
+              stockDetails={snapshot.stock_details}
               onSelectStock={handleOpenStock}
             />
           )}
           {activeTab === "smart_money" && (
             <TabSmartMoney
               data={snapshot.smart_money}
+              activeThemeFilter={activeThemeFilter}
+              stockDetails={snapshot.stock_details}
               onSelectStock={handleOpenStock}
             />
           )}
           {activeTab === "patterns" && (
             <TabPatterns
               patterns={snapshot.patterns}
+              activeThemeFilter={activeThemeFilter}
               stockDetails={snapshot.stock_details}
               onSelectStock={handleOpenStock}
             />

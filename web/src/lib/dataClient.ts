@@ -45,7 +45,9 @@ export async function fetchSlotSnapshot(
   const cached = snapshotCache.get(relKey);
   if (cached) return cached;
 
-  const resp = await fetch(resolveDataUrl(relKey));
+  const resp = await fetch(resolveDataUrl(relKey), {
+    cache: "no-cache",
+  });
   if (!resp.ok) {
     throw new Error(`${date} ${slot} 회차 데이터가 아직 생성되지 않았습니다.`);
   }

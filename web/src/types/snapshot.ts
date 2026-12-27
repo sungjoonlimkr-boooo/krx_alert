@@ -1,6 +1,7 @@
 /**
  * Common TypeScript interfaces mirroring `pipeline/src/schemas.py` 1:1.
- * Consumed directly from `/data/latest.json`, `/data/manifest.json`, and `/data/YYYY-MM-DD/{slot}.json`.
+ * All v1.1 fields are marked optional (`?`) where appropriate so older snapshots
+ * or partial 10:00 morning snapshots degrade gracefully without crashing.
  */
 
 export type MarketType = "KOSPI" | "KOSDAQ";
@@ -26,6 +27,26 @@ export type SmartMoneyBadge =
   | "FLOW_REVERSAL";
 export type PatternKind = "VCP" | "BREAKOUT" | "BASE";
 export type DisclosureSentiment = "BULLISH" | "CAUTION" | "NEUTRAL";
+export type ThemeSource =
+  | "custom_override"
+  | "narrative_override"
+  | "active_theme"
+  | "official_sector";
+
+export interface StockEnrichmentFields {
+  official_sector?: string;
+  primary_theme?: string;
+  theme_source?: ThemeSource;
+  driver_tag?: string | null;
+  driver_evidence?: string | null;
+  value_slots?: (number | null)[];
+  value_deltas?: (number | null)[];
+  volume_deltas?: (number | null)[];
+  slot_change_pcts?: (number | null)[];
+  value_accel_ratio?: number | null;
+  rvol_20d?: number | null;
+  rvol_projected?: number | null;
+}
 
 export interface SectionWarning {
   section: string;
@@ -101,7 +122,7 @@ export interface MarketPulse {
   usd_krw: FxPulse | null;
 }
 
-export interface ConfluenceItem {
+export interface ConfluenceItem extends StockEnrichmentFields {
   code: string;
   name: string;
   market: MarketType;
@@ -121,7 +142,30 @@ export interface ConfluenceItem {
   delta: DeltaInfo | null;
 }
 
-export interface RankedStockItem {
+export interface SectorLeaderStock {
+  code: string;
+  name: string;
+  market: MarketType;
+  price: number;
+  change_pct: number;
+  trading_value_100m: number;
+}
+
+export interface ThemeFlowItem {
+  theme_name: string;
+  theme_code?: string;
+  theme_heat_score: number;
+  stock_count: number;
+  advancing_count: number;
+  total_trading_value: number;
+  slot_value_delta: number;
+  slot_value_delta_pct: number | null;
+  avg_change_pct: number;
+  is_noise?: boolean;
+  top_leaders: SectorLeaderStock[];
+}
+
+export interface RankedStockItem extends StockEnrichmentFields {
   code: string;
   name: string;
   market: MarketType;
@@ -144,15 +188,6 @@ export interface RankedStockItem {
   delta: DeltaInfo | null;
 }
 
-export interface SectorLeaderStock {
-  code: string;
-  name: string;
-  market: MarketType;
-  price: number;
-  change_pct: number;
-  trading_value_100m: number;
-}
-
 export interface SectorMomentumItem {
   group_type: "INDUSTRY" | "THEME";
   group_id: string;
@@ -164,6 +199,7 @@ export interface SectorMomentumItem {
   total_count: number;
   breadth_ratio: number;
   total_trading_value_100m: number;
+  slot_value_delta_100m?: number;
   money_flow_score: number;
   leaders: SectorLeaderStock[];
   delta: DeltaInfo | null;
@@ -185,7 +221,7 @@ export interface InvestorFlowPoint {
   cum_inst_qty: number;
 }
 
-export interface SmartMoneyStockItem {
+export interface SmartMoneyStockItem extends StockEnrichmentFields {
   code: string;
   name: string;
   market: MarketType;
@@ -237,7 +273,7 @@ export interface PatternMetrics {
   ma200_slope_pct: number | null;
 }
 
-export interface PatternStockItem {
+export interface PatternStockItem extends StockEnrichmentFields {
   code: string;
   name: string;
   market: MarketType;
@@ -320,16 +356,34 @@ export interface PriceLineSpec {
   kind: "PIVOT" | "RESISTANCE" | "SUPPORT";
 }
 
-export interface StockDetailPayload {
+export interface DailyVolHistoryPoint {
+  date: string;
+  close_chg_pct: number;
+  volume: number;
+  trading_value: number;
+}
+
+export interface StockThemeScoreRef {
+  theme_name: string;
+  theme_heat_score: number;
+  avg_change_pct: number;
+  is_noise: boolean;
+  is_selected: boolean;
+}
+
+export interface StockDetailPayload extends StockEnrichmentFields {
   code: string;
   name: string;
   market: MarketType;
   security_type: SecurityType;
   sector_name: string;
   themes: string[];
+  belonging_themes?: StockThemeScoreRef[];
+  daily_vol_history?: DailyVolHistoryPoint[];
   price: number;
   change: number;
   change_pct: number;
+  volume?: number;
   trading_value_100m: number;
   market_cap_100m: number;
   foreign_hold_pct: number;
@@ -348,6 +402,7 @@ export interface StockDetailPayload {
 export interface MarketSnapshot {
   meta: SnapshotMeta;
   market_pulse: MarketPulse;
+  theme_flows?: ThemeFlowItem[];
   confluence_radar: ConfluenceItem[];
   money_flow: MoneyFlowSection;
   smart_money: SmartMoneySection;

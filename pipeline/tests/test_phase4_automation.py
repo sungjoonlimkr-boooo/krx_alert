@@ -66,3 +66,16 @@ def test_deployment_and_workflow_configs_exist_and_valid() -> None:
 
     pwa_json = json.loads(pwa_manifest.read_text(encoding="utf-8"))
     assert pwa_json["display"] == "standalone"
+
+    refresh_wf = REPO_ROOT / ".github" / "workflows" / "refresh-theme-dict.yml"
+    custom_themes = REPO_ROOT / "config" / "custom_themes.json"
+    theme_dict_file = REPO_ROOT / "data" / "meta" / "theme_dictionary.json"
+
+    assert refresh_wf.is_file()
+    assert 'cron: "0 13 * * 0"' in refresh_wf.read_text(encoding="utf-8")
+    assert custom_themes.is_file()
+    ct_json = json.loads(custom_themes.read_text(encoding="utf-8"))
+    assert "ticker_overrides" in ct_json
+    assert "noise_themes" in ct_json
+    assert "driver_keywords" in ct_json
+    assert theme_dict_file.is_file()

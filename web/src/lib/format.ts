@@ -107,3 +107,38 @@ export const SMART_MONEY_BADGE_META: Record<
     className: "bg-sky-500/15 text-sky-300 border border-sky-500/35",
   },
 };
+
+export function matchesThemeFilter(
+  item: {
+    code: string;
+    primary_theme?: string;
+    driver_tag?: string | null;
+    official_sector?: string;
+    sector_name?: string;
+    themes?: string[];
+  },
+  activeTheme: string | null,
+  stockDetails?: Record<
+    string,
+    { themes?: string[]; belonging_themes?: { theme_name: string }[] }
+  >
+): boolean {
+  if (!activeTheme) return true;
+  if (
+    item.primary_theme === activeTheme ||
+    item.driver_tag === activeTheme ||
+    item.sector_name === activeTheme ||
+    item.official_sector === activeTheme
+  ) {
+    return true;
+  }
+  if (item.themes && item.themes.includes(activeTheme)) {
+    return true;
+  }
+  const detail = stockDetails?.[item.code];
+  if (detail?.themes?.includes(activeTheme)) return true;
+  if (detail?.belonging_themes?.some((b) => b.theme_name === activeTheme)) {
+    return true;
+  }
+  return false;
+}

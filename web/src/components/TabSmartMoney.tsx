@@ -5,6 +5,7 @@ import type {
   MarketType,
   SmartMoneyBadge,
   SmartMoneySection,
+  StockDetailPayload,
 } from "../types/snapshot";
 import {
   formatEok,
@@ -13,12 +14,20 @@ import {
   formatSignedEok,
   krxBgBadgeClass,
   krxColorClass,
+  matchesThemeFilter,
   SMART_MONEY_BADGE_META,
 } from "../lib/format";
 import { DeltaBadge } from "./DeltaBadge";
+import {
+  IntradayValueSparkbar,
+  RvolGaugeBar,
+  ThemeHierarchyBadge,
+} from "./MicroFlowVisuals";
 
 interface TabSmartMoneyProps {
   data: SmartMoneySection;
+  activeThemeFilter: string | null;
+  stockDetails: Record<string, StockDetailPayload>;
   onSelectStock: (code: string) => void;
 }
 
@@ -54,13 +63,19 @@ function MiniFlowBars({ points }: { points: InvestorFlowPoint[] }) {
   );
 }
 
-export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
+export function TabSmartMoney({
+  data,
+  activeThemeFilter,
+  stockDetails,
+  onSelectStock,
+}: TabSmartMoneyProps) {
   const [badgeFilter, setBadgeFilter] = useState<"ALL" | SmartMoneyBadge>("ALL");
   const [marketFilter, setMarketFilter] = useState<"ALL" | MarketType>("ALL");
   const [sortBy, setSortBy] = useState<"SCORE" | "AMOUNT" | "INTENSITY">("SCORE");
 
   const filtered = data.items
     .filter((item) => {
+      if (!matchesThemeFilter(item, activeThemeFilter, stockDetails)) return false;
       if (marketFilter !== "ALL" && item.market !== marketFilter) return false;
       if (badgeFilter !== "ALL" && !item.badges.includes(badgeFilter)) return false;
       return true;
@@ -73,7 +88,6 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
 
   return (
     <div className="space-y-4">
-      {/* Banner & Filter Controls */}
       <div className="rounded-xl bg-[#111720] border border-[#1f2a38] p-4 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
@@ -94,12 +108,11 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
 
           <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
             <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>종목 클릭 시 최근 20거래일 주가 vs 외인·기관 누적 순매수 차트 확인</span>
+            <span>종목 클릭 시 4구간 자금 가속 및 20일 누적 수급 차트 확인</span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-          {/* 4 Signal Badge Filters */}
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -168,7 +181,6 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
         </div>
       </div>
 
-      {/* Smart Money Data Table */}
       <div className="rounded-xl bg-[#111720] border border-[#1f2a38] overflow-hidden">
         <div
           tabIndex={0}
@@ -180,7 +192,7 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
             <thead className="bg-[#151d28] text-slate-400 border-b border-[#223042]">
               <tr>
                 <th scope="col" className="py-2.5 pl-4 pr-2 font-medium">
-                  종목 · 업종
+                  종목 · 주도테마/재료
                 </th>
                 <th scope="col" className="py-2.5 px-2 font-medium">
                   수급 시그널 배지
@@ -189,19 +201,22 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
                   현재가 · 등락률
                 </th>
                 <th scope="col" className="py-2.5 px-2 font-medium text-right">
-                  외국인 순매수
-                </th>
-                <th scope="col" className="py-2.5 px-2 font-medium text-right">
-                  기관 순매수
+                  외인 · 기관 순매수
                 </th>
                 <th scope="col" className="py-2.5 px-2 font-medium text-right">
                   합산 · 시총강도
                 </th>
                 <th
                   scope="col"
+                  className="py-2.5 px-2 font-medium text-right hidden lg:table-cell"
+                >
+                  4구간 · RVOL
+                </th>
+                <th
+                  scope="col"
                   className="py-2.5 px-2 font-medium text-center hidden md:table-cell"
                 >
-                  10일 추이
+                  10일 수급
                 </th>
                 <th
                   scope="col"
@@ -215,7 +230,7 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-slate-500">
-                    선택한 수급 배지 조건에 해당하는 종목이 없습니다.
+                    선택한 수급 배지/테마 조건에 해당하는 종목이 없습니다.
                   </td>
                 </tr>
               ) : (
@@ -229,15 +244,19 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-slate-100">{item.name}</span>
                         <span className="text-[10px] px-1 rounded bg-slate-800 text-slate-400 tnum">
-                          {item.market}
+                          {item.code} · {item.market}
                         </span>
+                        {item.market_cap_100m > 0 && (
+                          <span className="tnum text-[10px] text-slate-500">
+                            시총 {formatEok(item.market_cap_100m)}
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[11px] text-slate-400">
-                        <span className="tnum">{item.code}</span>
-                        {item.sector_name ? ` · ${item.sector_name}` : ""}
-                        {item.market_cap_100m > 0
-                          ? ` · 시총 ${formatEok(item.market_cap_100m)}`
-                          : ""}
+                      <div className="mt-1">
+                        <ThemeHierarchyBadge
+                          item={item}
+                          fallbackSector={item.sector_name}
+                        />
                       </div>
                     </td>
                     <td className="py-3 px-2">
@@ -266,21 +285,27 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
                       </span>
                     </td>
                     <td className="py-3 px-2 text-right whitespace-nowrap tnum">
-                      <div className={`font-semibold ${krxColorClass(item.foreign_net_buy_100m)}`}>
-                        {formatSignedEok(item.foreign_net_buy_100m)}
+                      <div className="text-[11px]">
+                        <span className="text-slate-400 mr-1">외</span>
+                        <strong className={krxColorClass(item.foreign_net_buy_100m)}>
+                          {formatSignedEok(item.foreign_net_buy_100m)}
+                        </strong>
+                        {item.foreign_streak_days > 0 && (
+                          <span className="text-slate-500 ml-1">
+                            ({item.foreign_streak_days}일)
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[11px] text-slate-400">
-                        {item.foreign_streak_days > 0
-                          ? `${item.foreign_streak_days}일 연속`
-                          : `보유 ${item.foreign_hold_pct.toFixed(1)}%`}
-                      </div>
-                    </td>
-                    <td className="py-3 px-2 text-right whitespace-nowrap tnum">
-                      <div className={`font-semibold ${krxColorClass(item.inst_net_buy_100m)}`}>
-                        {formatSignedEok(item.inst_net_buy_100m)}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {item.inst_streak_days > 0 ? `${item.inst_streak_days}일 연속` : "-"}
+                      <div className="text-[11px] mt-0.5">
+                        <span className="text-slate-400 mr-1">기</span>
+                        <strong className={krxColorClass(item.inst_net_buy_100m)}>
+                          {formatSignedEok(item.inst_net_buy_100m)}
+                        </strong>
+                        {item.inst_streak_days > 0 && (
+                          <span className="text-slate-500 ml-1">
+                            ({item.inst_streak_days}일)
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="py-3 px-2 text-right whitespace-nowrap tnum">
@@ -289,6 +314,18 @@ export function TabSmartMoney({ data, onSelectStock }: TabSmartMoneyProps) {
                       </div>
                       <div className="text-[11px] text-amber-300 font-medium">
                         시총비 {item.intensity_pct_of_mcap.toFixed(2)}%
+                      </div>
+                    </td>
+                    <td className="py-3 px-2 text-right whitespace-nowrap hidden lg:table-cell">
+                      <div className="inline-flex items-center gap-2">
+                        <IntradayValueSparkbar
+                          valueDeltas={item.value_deltas}
+                          accelRatio={item.value_accel_ratio}
+                        />
+                        <RvolGaugeBar
+                          rvol={item.rvol_20d}
+                          projectedRvol={item.rvol_projected}
+                        />
                       </div>
                     </td>
                     <td className="py-3 px-2 text-center hidden md:table-cell">

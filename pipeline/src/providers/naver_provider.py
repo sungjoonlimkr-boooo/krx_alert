@@ -383,31 +383,50 @@ class NaverDataProvider(DataProvider):
         limit: int = 40,
     ) -> list[RawSectorGroup]:
         slug = "industry" if group_type == "INDUSTRY" else "theme"
+        out: list[RawSectorGroup] = []
+        page = 1
+        page_size = min(max(limit, 10), 100)
+
         try:
-            payload = self.http.get_json(
-                f"https://m.stock.naver.com/api/stocks/{slug}",
-                params={"page": 1, "pageSize": min(max(limit, 10), 100)},
-                referer="https://m.stock.naver.com/",
-            )
-            groups = payload.get("groups") or []
-            out: list[RawSectorGroup] = []
-            for g in groups[:limit]:
-                gid = str(g.get("no") or "").strip()
-                name = str(g.get("name") or "").strip()
-                if not gid or not name:
-                    continue
-                out.append(
-                    RawSectorGroup(
-                        group_type=group_type,
-                        group_id=gid,
-                        name=name,
-                        avg_change_pct=parse_float(g.get("changeRate")),
-                        rising_count=parse_int(g.get("riseCount")),
-                        steady_count=parse_int(g.get("steadyCount")),
-                        falling_count=parse_int(g.get("fallCount")),
-                        total_count=max(1, parse_int(g.get("totalCount"), 1)),
-                    )
+            while len(out) < limit:
+                resp = self.http.request(
+                    f"https://m.stock.naver.com/api/stocks/{slug}",
+                    params={"page": page, "pageSize": page_size},
+                    referer="https://m.stock.naver.com/",
                 )
+                text = resp.text.strip()
+                if not text:
+                    break
+                payload = resp.json()
+                groups = payload.get("groups") or []
+                if not groups:
+                    break
+
+                for g in groups:
+                    gid = str(g.get("no") or "").strip()
+                    name = str(g.get("name") or "").strip()
+                    if not gid or not name:
+                        continue
+                    out.append(
+                        RawSectorGroup(
+                            group_type=group_type,
+                            group_id=gid,
+                            name=name,
+                            avg_change_pct=parse_float(g.get("changeRate")),
+                            rising_count=parse_int(g.get("riseCount")),
+                            steady_count=parse_int(g.get("steadyCount")),
+                            falling_count=parse_int(g.get("fallCount")),
+                            total_count=max(1, parse_int(g.get("totalCount"), 1)),
+                        )
+                    )
+                    if len(out) >= limit:
+                        break
+
+                total_c = parse_int(payload.get("totalCount"), 0)
+                if (total_c > 0 and page * page_size >= total_c) or len(groups) < page_size:
+                    break
+                page += 1
+
             return out
         except Exception as exc:
             logger.warning("Sector groups (%s) failed: %s", group_type, exc)
@@ -415,7 +434,7 @@ class NaverDataProvider(DataProvider):
                 f"sectors.{group_type.lower()}",
                 f"Failed to fetch {group_type} list: {exc}",
             )
-            return []
+            return out
 
     def fetch_sector_constituents(
         self,

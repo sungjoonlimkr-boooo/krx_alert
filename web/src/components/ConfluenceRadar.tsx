@@ -1,18 +1,30 @@
 import { useState } from "react";
 import { Compass, Sparkles, ChevronRight } from "lucide-react";
-import type { ConfluenceItem, ConfluencePillar } from "../types/snapshot";
+import type {
+  ConfluenceItem,
+  ConfluencePillar,
+  StockDetailPayload,
+} from "../types/snapshot";
 import {
   formatEok,
   formatPct,
   formatPrice,
   krxColorClass,
+  matchesThemeFilter,
   PILLAR_META,
 } from "../lib/format";
 import { DeltaBadge } from "./DeltaBadge";
+import {
+  IntradayValueSparkbar,
+  RvolGaugeBar,
+  ThemeHierarchyBadge,
+} from "./MicroFlowVisuals";
 
 interface ConfluenceRadarProps {
   items: ConfluenceItem[];
   isMarketClose: boolean;
+  activeThemeFilter: string | null;
+  stockDetails: Record<string, StockDetailPayload>;
   onSelectStock: (code: string) => void;
 }
 
@@ -29,12 +41,15 @@ const FILTER_PILLARS: { key: "ALL" | "HIGH" | ConfluencePillar; label: string }[
 export function ConfluenceRadar({
   items,
   isMarketClose,
+  activeThemeFilter,
+  stockDetails,
   onSelectStock,
 }: ConfluenceRadarProps) {
   const [filterKey, setFilterKey] = useState<"ALL" | "HIGH" | ConfluencePillar>("ALL");
   const [expanded, setExpanded] = useState(false);
 
   const filtered = items.filter((item) => {
+    if (!matchesThemeFilter(item, activeThemeFilter, stockDetails)) return false;
     if (filterKey === "ALL") return true;
     if (filterKey === "HIGH") return item.pillar_count >= 3;
     return item.matched_pillars.includes(filterKey);
@@ -65,7 +80,7 @@ export function ConfluenceRadar({
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              자금유입 · 주도섹터 · 외인/기관 수급 · 차트패턴 · 호재공시/내러티브 5대 축 중{" "}
+              자금유입 · 주도테마 · 외인/기관 수급 · 차트패턴 · 호재공시/내러티브 5대 축 중{" "}
               <strong className="text-slate-200">2개 이상 동시 충족</strong> 종목
             </p>
           </div>
@@ -100,32 +115,34 @@ export function ConfluenceRadar({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
           {visibleItems.map((item) => (
-            <button
+            <div
               key={item.code}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectStock(item.code)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectStock(item.code);
+                }
+              }}
               className="group text-left rounded-lg bg-[#151d28] hover:bg-[#1a2433] border border-[#222f40] hover:border-emerald-500/45 p-3 transition-all flex flex-col justify-between gap-2.5 cursor-pointer"
             >
               <div className="space-y-2 w-full">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-sm text-slate-100 truncate group-hover:text-emerald-300 transition-colors">
                         {item.name}
                       </span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 tnum shrink-0">
-                        {item.market}
+                        {item.code} · {item.market}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-400">
-                      <span className="tnum">{item.code}</span>
-                      {item.sector_name && (
-                        <>
-                          <span>·</span>
-                          <span className="truncate">{item.sector_name}</span>
-                        </>
-                      )}
-                    </div>
+                    <ThemeHierarchyBadge
+                      item={item}
+                      fallbackSector={item.sector_name}
+                    />
                   </div>
 
                   {/* Confluence Score Badge */}
@@ -139,7 +156,7 @@ export function ConfluenceRadar({
                   </div>
                 </div>
 
-                {/* Price + Trading Value + Delta */}
+                {/* Price + Trading Value */}
                 <div className="flex items-baseline justify-between gap-2 pt-0.5">
                   <div className="flex items-baseline gap-1.5 tnum">
                     <span className="text-sm font-bold text-slate-100">
@@ -152,6 +169,21 @@ export function ConfluenceRadar({
                   <span className="tnum text-[11px] text-slate-400">
                     대금 {formatEok(item.trading_value_100m)}
                   </span>
+                </div>
+
+                {/* Inline Micro-Charts: 4-Slot Value Sparkbar + 20d RVOL Gauge */}
+                <div className="rounded bg-[#0f151e] border border-[#1d2837] px-2.5 py-1.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-slate-400">구간자금</span>
+                    <IntradayValueSparkbar
+                      valueDeltas={item.value_deltas}
+                      accelRatio={item.value_accel_ratio}
+                    />
+                  </div>
+                  <RvolGaugeBar
+                    rvol={item.rvol_20d}
+                    projectedRvol={item.rvol_projected}
+                  />
                 </div>
 
                 {/* Matched Pillar Chips */}
@@ -192,7 +224,7 @@ export function ConfluenceRadar({
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       )}
