@@ -42,7 +42,8 @@ KEYWORD_TO_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(조선|LNG|해군|MRO|선박)", re.IGNORECASE), "#조선·해양플랜트"),
     (re.compile(r"(임상|FDA|신약|비만치료제|GLP-1|항암|바이오|기술수출)", re.IGNORECASE), "#바이오·신약"),
     (re.compile(r"(화장품|뷰티|미용기기|에스테틱)", re.IGNORECASE), "#K뷰티·화장품"),
-    (re.compile(r"(자사주|주식소각|밸류업|스테이블코인|STO|가상자산)", re.IGNORECASE), "#밸류업·금융"),
+    (re.compile(r"(상법\s*개정|자사주|주식소각|밸류업|주주환원|지배구조|공개매수|지주사)", re.IGNORECASE), "#상법개정·밸류업"),
+    (re.compile(r"(스테이블코인|STO|가상자산|핀테크|인터넷은행)", re.IGNORECASE), "#금융·증권·보험"),
 )
 
 
@@ -171,6 +172,8 @@ def run_dart_and_llm_audit(
     shell_sectors: list[str],
     canonical_tag_list: list[str],
     previous_codes: set[str] | None = None,
+    manual_override_codes: set[str] | None = None,
+    etf_codes: set[str] | None = None,
     skip_dart: bool = False,
     skip_llm: bool = False,
 ) -> Layer3AuditOutput:
@@ -184,10 +187,25 @@ def run_dart_and_llm_audit(
 
     shell_lower = [s.strip().lower() for s in shell_sectors if s.strip()]
     prev_set = previous_codes or set()
+    override_set = manual_override_codes or set()
+    etf_set = etf_codes or set()
 
     def _is_shell(rec: UniverseRecord) -> bool:
         hay = f"{rec.wics_sector} {rec.wics_industry_group} {rec.naver_industry}".lower()
         return any(s in hay for s in shell_lower)
+
+    def _is_auto_commercial_act(rec: UniverseRecord) -> bool:
+        hay = f"{rec.wics_sector} {rec.wics_industry_group} {rec.naver_industry}".lower()
+        if any(s in hay for s in ("은행", "증권", "보험", "생명보험", "손해보험")):
+            return True
+        if any(s in rec.name for s in ("지주", "홀딩스", "Holdings")):
+            return True
+        if rec.pbr is not None and 0.0 < rec.pbr <= 0.55:
+            if (rec.per is not None and rec.per > 0) or (rec.div_yield is not None and rec.div_yield >= 2.0) or rec.market_cap_100m >= 1500.0:
+                return True
+        if any(s in hay for s in ("금융", "지주", "복합기업")) and rec.pbr is not None and 0.0 < rec.pbr <= 0.90:
+            return True
+        return False
 
     llm_candidates: list[dict[str, Any]] = []
 
@@ -227,8 +245,16 @@ def run_dart_and_llm_audit(
                     "themes": existing_raw[:5],
                 }
             )
-        elif is_shell and not existing_raw and rec.market_cap_100m >= 1000.0:
-            # High-cap shell-sector company with zero Naver themes -> flag for review
+        elif (
+            is_shell
+            and not existing_raw
+            and code not in override_set
+            and code not in etf_set
+            and not _is_auto_commercial_act(rec)
+            and rec.market_cap_100m >= 1000.0
+        ):
+            # High-cap shell-sector company with zero Naver/ETF/low-PBR/manual classification -> flag for review
+            pbr_note = f" · PBR {rec.pbr:.2f}" if rec.pbr is not None else ""
             out.pending_reviews.append(
                 AuditFinding(
                     code=code,
@@ -236,7 +262,7 @@ def run_dart_and_llm_audit(
                     market=rec.market,
                     official_sector=rec.wics_industry_group or rec.wics_sector,
                     category="SHELL_SECTOR_UNTAGGED",
-                    reason=f"껍데기/모호 업종({rec.wics_industry_group}) · 시총 {rec.market_cap_100m:,.0f}억 · 테마 미배정",
+                    reason=f"껍데기/모호 업종({rec.wics_industry_group}) · 시총 {rec.market_cap_100m:,.0f}억{pbr_note} · 테마 미배정",
                     suggested_tags=[],
                 )
             )

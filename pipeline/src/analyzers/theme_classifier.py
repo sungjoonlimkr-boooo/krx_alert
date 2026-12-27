@@ -62,14 +62,21 @@ class CustomThemeConfig:
 
     max_stock_count_before_penalty: int = 80
     noise_penalty_multiplier: float = 0.2
+    exempt_broad_themes: list[str] = field(default_factory=list)
     ticker_overrides: dict[str, str] = field(default_factory=dict)
     noise_themes: list[str] = field(default_factory=list)
     ambiguous_sectors: list[str] = field(default_factory=list)
     driver_rules: list[tuple[re.Pattern[str], str]] = field(default_factory=list)
 
+    def _is_exempt_broad_theme(self, theme_name: str) -> bool:
+        norm = theme_name.strip().lower()
+        for ex in self.exempt_broad_themes:
+            e_low = ex.strip().lower()
+            if e_low and (norm == e_low or e_low in norm):
+                return True
+        return False
+
     def is_noise_theme(self, theme_name: str, stock_count: int) -> bool:
-        if stock_count > self.max_stock_count_before_penalty:
-            return True
         norm = theme_name.strip().lower()
         for noisy in self.noise_themes:
             n_low = noisy.strip().lower()
@@ -77,6 +84,8 @@ class CustomThemeConfig:
                 continue
             if norm == n_low or n_low in norm:
                 return True
+        if stock_count > self.max_stock_count_before_penalty and not self._is_exempt_broad_theme(theme_name):
+            return True
         return False
 
     def is_ambiguous_sector(self, official_sector: str) -> bool:
@@ -133,6 +142,7 @@ def load_custom_theme_config(
     return CustomThemeConfig(
         max_stock_count_before_penalty=int(raw.get("max_theme_stock_count_before_penalty", 80)),
         noise_penalty_multiplier=float(raw.get("noise_penalty_multiplier", 0.2)),
+        exempt_broad_themes=[str(x) for x in (raw.get("exempt_broad_themes") or [])],
         ticker_overrides=overrides,
         noise_themes=[str(x) for x in (raw.get("noise_themes") or [])],
         ambiguous_sectors=[str(x) for x in (raw.get("ambiguous_sectors") or [])],
@@ -435,7 +445,7 @@ def classify_ticker_theme(
             )
     scored_refs.sort(key=lambda r: (not r.is_noise, r.theme_heat_score), reverse=True)
 
-    # Priority 1: User manual ticker override
+    # Priority 1: User manual ticker override (custom_themes.json > kr-stock-taxonomy manual_overrides.yaml)
     if code in cfg.ticker_overrides:
         override_theme = cfg.ticker_overrides[code]
         marked = [
@@ -448,6 +458,16 @@ def classify_ticker_theme(
             theme_source="custom_override",
             belonging_themes=marked,
         )
+
+    if tax_rec.get("has_manual_override") and tax_rec.get("primary_tag"):
+        override_theme = str(tax_rec["primary_tag"]).lstrip("#").strip()
+        if override_theme:
+            return TickerThemeClassification(
+                official_sector=official_sector,
+                primary_theme=override_theme,
+                theme_source="custom_override",
+                belonging_themes=scored_refs,
+            )
 
     # Priority 2: Ambiguous sector + surging stock -> driver_tag from news/disclosures
     driver_tag, driver_evidence = extract_driver_tag(
@@ -499,6 +519,21 @@ def classify_ticker_theme(
             primary_theme=best_theme,
             theme_source="active_theme",
             belonging_themes=marked,
+        )
+
+    # Priority 3.5: Use curated kr-stock-taxonomy primary_tag (e.g. #상법개정·밸류업 via low-PBR/ETF)
+    tax_primary = str(tax_rec.get("primary_tag") or "").lstrip("#").strip()
+    tax_sources = set(tax_rec.get("sources") or [])
+    if tax_primary and (
+        "KRX_FUNDAMENTAL_LOW_PBR" in tax_sources
+        or "ETF_PDF" in tax_sources
+        or "DART_LLM_AUDIT" in tax_sources
+    ):
+        return TickerThemeClassification(
+            official_sector=official_sector,
+            primary_theme=tax_primary,
+            theme_source="active_theme",
+            belonging_themes=scored_refs,
         )
 
     # Priority 4: Fallback to official KRX/Naver sector

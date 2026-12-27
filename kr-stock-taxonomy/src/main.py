@@ -75,6 +75,8 @@ def run_pipeline(
         shell_sectors=rules.shell_sectors,
         canonical_tag_list=list(rules.canonical_tags.keys()),
         previous_codes=set(previous_master.keys()),
+        manual_override_codes=set(overrides.keys()),
+        etf_codes=set(layer2.etf_tags_by_code.keys()),
         skip_dart=skip_dart,
         skip_llm=skip_llm,
     )

@@ -67,10 +67,11 @@ def test_multi_theme_stock_picks_hottest_non_noise_theme() -> None:
     t_dict = _sample_theme_dict()
 
     live_groups = [
-        RawSectorGroup("THEME", "10", "고배당", 3.2, 18, 2, 5, 25),
+        RawSectorGroup("THEME", "10", "동전주", 3.2, 18, 2, 5, 25),
         RawSectorGroup("THEME", "11", "아이폰", 4.5, 70, 5, 20, 96),  # >80 stocks + noise list => penalized 0.2x
         RawSectorGroup("THEME", "12", "휴대폰부품", -1.4, 4, 2, 18, 24),
         RawSectorGroup("THEME", "13", "HBM(고대역폭메모리)", 6.8, 19, 1, 2, 22),
+        RawSectorGroup("THEME", "14", "지주사", 2.9, 95, 10, 22, 127),  # >80 stocks but exempt governance theme
     ]
     quotes = {
         "111111": RankedStockItem(
@@ -87,10 +88,12 @@ def test_multi_theme_stock_picks_hottest_non_noise_theme() -> None:
     top_flows, score_map = compute_theme_flows(
         live_groups, t_dict, quotes, custom_cfg=cfg
     )
-    # Noise themes ('고배당', '아이폰') must be penalized below HBM and excluded from top_flows
+    # Noise themes ('동전주', '아이폰') must be penalized below HBM and excluded from top_flows
+    # While '지주사' is exempt from the >80 stock broad penalty (commercial-act / value-up theme)
     assert top_flows[0].theme_name == "HBM(고대역폭메모리)"
     assert score_map["아이폰"].is_noise is True
-    assert score_map["고배당"].is_noise is True
+    assert score_map["동전주"].is_noise is True
+    assert score_map["지주사"].is_noise is False
     assert score_map["HBM(고대역폭메모리)"].theme_heat_score > score_map["아이폰"].theme_heat_score * 2
 
     res = classify_ticker_theme(
@@ -159,7 +162,7 @@ def test_ambiguous_sector_extracts_driver_tag_from_headlines() -> None:
         theme_score_map={},
         custom_cfg=cfg,
     )
-    assert res_holding.driver_tag == "주주환원(주식소각) · 지배구조"
+    assert res_holding.driver_tag == "상법개정 · 주주환원(밸류업)"
     assert res_holding.theme_source == "narrative_override"
 
 

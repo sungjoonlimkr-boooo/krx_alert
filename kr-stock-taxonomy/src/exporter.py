@@ -167,6 +167,9 @@ def export_all_artifacts(
                 "전체_해시태그",
                 "ETF_역매핑출처",
                 "시가총액(억)",
+                "PBR",
+                "PER",
+                "배당수익률(%)",
                 "수동오버라이드",
                 "사용자메모",
             ]
@@ -188,6 +191,9 @@ def export_all_artifacts(
                     " ".join(rec.get("tags") or []),
                     ", ".join(rec.get("etf_sources") or []),
                     rec.get("market_cap_100m", 0.0),
+                    rec.get("pbr") if rec.get("pbr") is not None else "",
+                    rec.get("per") if rec.get("per") is not None else "",
+                    rec.get("div_yield") if rec.get("div_yield") is not None else "",
                     "Y" if rec.get("has_manual_override") else "N",
                     rec.get("manual_note", ""),
                 ]

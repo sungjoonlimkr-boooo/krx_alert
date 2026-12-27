@@ -25,10 +25,84 @@ def test_alias_normalization_and_noise_filtering() -> None:
     assert normalize_single_tag("HBM(고대역폭메모리)", rules) == "#AI반도체"
     assert normalize_single_tag("스페이스X(SpaceX)", rules) == "#방산·우주항공"
     assert normalize_single_tag("피지컬 AI/휴머노이드 로봇", rules) == "#휴머노이드·로봇"
-    # Noise tags must be filtered out
-    assert normalize_single_tag("고배당", rules) is None
-    assert normalize_single_tag("지주사", rules) is None
+    # 지주사 / 저PBR / 밸류업 / 고배당 -> #상법개정·밸류업
+    assert normalize_single_tag("지주사", rules) == "#상법개정·밸류업"
+    assert normalize_single_tag("저PBR", rules) == "#상법개정·밸류업"
+    assert normalize_single_tag("고배당", rules) == "#상법개정·밸류업"
+    assert normalize_single_tag("밸류업(25년 기업가치 제고계획 발표)", rules) == "#상법개정·밸류업"
+    assert normalize_single_tag("은행", rules) == "#금융·증권·보험"
+    # True noise tags must still be filtered out
     assert normalize_single_tag("S7(삼성전자/SK하이닉스 등)", rules) is None
+    assert normalize_single_tag("동전주", rules) is None
+    assert normalize_single_tag("창투사", rules) is None
+
+
+def test_commercial_act_low_pbr_and_priority() -> None:
+    """Verify holding/financial/low-PBR stocks (e.g. 조광피혁) map to #상법개정·밸류업 cleanly."""
+    rules = load_taxonomy_rules(TAXONOMY_ROOT / "config" / "tag_taxonomy.yaml")
+    universe = {
+        # 1) 조광피혁: 내구소비재와의류(껍데기 업종) + 초저PBR(0.43) + 흑자 -> 자동 #상법개정·밸류업 대표 태그
+        "004700": UniverseRecord(
+            code="004700",
+            name="조광피혁",
+            market="KOSPI",
+            wics_sector="경기관련소비재",
+            wics_industry_group="내구소비재와의류",
+            naver_industry="섬유,의류,신발,호화품",
+            market_cap_100m=4694.0,
+            pbr=0.43,
+            per=21.61,
+            div_yield=0.0,
+        ),
+        # 2) 금융지주: 은행/지주 + 저PBR -> #상법개정·밸류업이 primary, #금융·증권·보험 함께 보유
+        "105560": UniverseRecord(
+            code="105560",
+            name="KB금융",
+            market="KOSPI",
+            wics_sector="금융",
+            wics_industry_group="은행",
+            naver_industry="은행",
+            market_cap_100m=350000.0,
+            pbr=0.62,
+            per=7.1,
+            div_yield=3.5,
+        ),
+        # 3) 일반 제조 성장주(예: 방산)가 코리아밸류업 ETF에 편입된 경우 -> 본업 #방산·우주항공이 primary, #상법개정·밸류업은 보조
+        "012450": UniverseRecord(
+            code="012450",
+            name="한화에어로스페이스",
+            market="KOSPI",
+            wics_sector="산업재",
+            wics_industry_group="자본재",
+            naver_industry="우주항공과국방",
+            market_cap_100m=180000.0,
+            pbr=3.8,
+            per=25.0,
+            div_yield=0.5,
+        ),
+    }
+    layer2 = Layer2ThemeSignals(
+        naver_themes_by_code={
+            "004700": [],
+            "105560": ["은행", "코리아 밸류업 지수(Korea Value-up Index)"],
+            "012450": ["방위산업/전쟁 및 테러", "코리아 밸류업 지수(Korea Value-up Index)"],
+        },
+        etf_tags_by_code={
+            "105560": ["#상법개정·밸류업"],
+            "012450": ["#상법개정·밸류업", "#방산·우주항공"],
+        },
+    )
+    master = build_normalized_master(universe, layer2, Layer3AuditOutput(), rules, overrides={})
+
+    assert master["004700"]["primary_tag"] == "#상법개정·밸류업"
+    assert "KRX_FUNDAMENTAL_LOW_PBR" in master["004700"]["sources"]
+    assert master["004700"]["pbr"] == 0.43
+
+    assert master["105560"]["primary_tag"] == "#상법개정·밸류업"
+    assert "#금융·증권·보험" in master["105560"]["tags"]
+
+    assert master["012450"]["primary_tag"] == "#방산·우주항공"
+    assert "#상법개정·밸류업" in master["012450"]["tags"]
 
 
 def test_manual_override_priority_and_preservation(tmp_path: Path) -> None:

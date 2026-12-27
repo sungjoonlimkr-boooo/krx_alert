@@ -86,6 +86,9 @@ class UniverseRecord:
     change_pct: float = 0.0
     trading_value_100m: float = 0.0
     volume: int = 0
+    pbr: float | None = None
+    per: float | None = None
+    div_yield: float | None = None
     is_preferred: bool = False
     is_reit: bool = False
     raw_sector_sources: list[str] = field(default_factory=list)
@@ -282,6 +285,56 @@ def fetch_naver_industry_fallback(max_workers: int = 6) -> dict[str, str]:
     return code_to_ind
 
 
+def fetch_krx_fundamentals() -> dict[str, tuple[float | None, float | None, float | None]]:
+    """Fetch KRX-wide PBR, PER, and Dividend Yield for the latest trading day via pykrx.
+
+    Returns:
+        {ticker_code: (pbr, per, div_yield)} — empty dict on graceful degradation.
+    """
+    try:
+        from pykrx import stock as krx_stock  # type: ignore[import-untyped]
+    except Exception:
+        return {}
+
+    today = dt.datetime.now(tz=KST).date()
+    for offset in range(0, 12):
+        candidate = today - dt.timedelta(days=offset)
+        if candidate.weekday() >= 5:
+            continue
+        ymd = candidate.strftime("%Y%m%d")
+        try:
+            df = krx_stock.get_market_fundamental(ymd, market="ALL")
+            if df is None or df.empty or "PBR" not in df.columns:
+                continue
+            valid_pbr = int((df["PBR"].fillna(0) > 0).sum())
+            if valid_pbr < 500:
+                continue
+
+            out: dict[str, tuple[float | None, float | None, float | None]] = {}
+            for code_idx, row in df.iterrows():
+                code = str(code_idx).strip().zfill(6)
+                raw_pbr = float(row.get("PBR") or 0.0)
+                raw_per = float(row.get("PER") or 0.0)
+                raw_div = float(row.get("DIV") or 0.0)
+                out[code] = (
+                    round(raw_pbr, 2) if raw_pbr > 0 else None,
+                    round(raw_per, 2) if raw_per > 0 else None,
+                    round(raw_div, 2) if raw_div > 0 else None,
+                )
+            logger.info(
+                "KRX fundamentals loaded (%s): %d tickers (%d with valid PBR)",
+                ymd,
+                len(out),
+                valid_pbr,
+            )
+            return out
+        except Exception:
+            continue
+
+    logger.warning("KRX fundamentals unavailable; continuing without PBR/PER/DIV.")
+    return {}
+
+
 def collect_krx_universe(
     *,
     include_konex: bool = False,
@@ -290,7 +343,7 @@ def collect_krx_universe(
     include_reit: bool = False,
     skip_wics: bool = False,
 ) -> dict[str, UniverseRecord]:
-    """Collect 100% of KRX KOSPI/KOSDAQ listed common stocks with WICS + Naver sectors."""
+    """Collect 100% of KRX KOSPI/KOSDAQ listed common stocks with WICS + Naver sectors + PBR/PER/DIV."""
     logger.info("Layer 1: Fetching complete KRX StockListing via FinanceDataReader...")
     df = fdr.StockListing("KRX")
     if df is None or df.empty:
@@ -309,6 +362,7 @@ def collect_krx_universe(
             logger.warning("WICS collection degraded (%s); relying on Naver industry fallback", exc)
 
     naver_ind_map = fetch_naver_industry_fallback()
+    fundamentals_map = fetch_krx_fundamentals()
 
     universe: dict[str, UniverseRecord] = {}
     chg_col = "ChangesRatio" if "ChangesRatio" in df.columns else "ChagesRatio"
@@ -334,12 +388,15 @@ def collect_krx_universe(
         w_sec = wics_sector_map.get(code, "")
         w_grp = wics_group_map.get(code, "")
         n_ind = naver_ind_map.get(code, "")
+        pbr_v, per_v, div_v = fundamentals_map.get(code, (None, None, None))
 
         sources: list[str] = []
         if w_sec or w_grp:
             sources.append("WICS")
         if n_ind:
             sources.append("NAVER_INDUSTRY")
+        if pbr_v is not None:
+            sources.append("KRX_FUNDAMENTAL")
 
         marcap_krw = float(getattr(row, "Marcap", 0) or 0)
         amount_krw = float(getattr(row, "Amount", 0) or 0)
@@ -359,16 +416,20 @@ def collect_krx_universe(
             change_pct=round(chg_v, 2),
             trading_value_100m=round(amount_krw / 100_000_000.0, 1),
             volume=vol_v,
+            pbr=pbr_v,
+            per=per_v,
+            div_yield=div_v,
             is_preferred=is_pref,
             is_reit=is_reit,
             raw_sector_sources=sources,
         )
 
     logger.info(
-        "Layer 1 complete: %d KRX common stocks collected (KOSPI=%d, KOSDAQ=%d, WICS covered=%d)",
+        "Layer 1 complete: %d KRX common stocks collected (KOSPI=%d, KOSDAQ=%d, WICS=%d, PBR=%d)",
         len(universe),
         sum(1 for r in universe.values() if r.market == "KOSPI"),
         sum(1 for r in universe.values() if r.market == "KOSDAQ"),
         sum(1 for r in universe.values() if "WICS" in r.raw_sector_sources),
+        sum(1 for r in universe.values() if r.pbr is not None),
     )
     return universe

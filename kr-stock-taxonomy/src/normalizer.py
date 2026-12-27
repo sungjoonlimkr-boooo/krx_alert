@@ -34,9 +34,10 @@ logger = logging.getLogger(__name__)
 class TaxonomyRules:
     """Loaded rules from `config/tag_taxonomy.yaml`."""
 
-    version: str = "1.0.0"
+    version: str = "1.1.0"
     shell_sectors: list[str] = field(default_factory=list)
     noise_tags: set[str] = field(default_factory=set)
+    secondary_priority_tags: set[str] = field(default_factory=set)
     canonical_tags: dict[str, dict[str, Any]] = field(default_factory=dict)
     alias_to_canonical: dict[str, str] = field(default_factory=dict)
     theme_etf_map: dict[str, str] = field(default_factory=dict)
@@ -85,6 +86,11 @@ def load_taxonomy_rules(yaml_path: Path) -> TaxonomyRules:
                 alias_to_canonical[ak] = canon
 
     noise_set = {_norm_key(x) for x in (raw.get("noise_tags") or []) if str(x).strip()}
+    secondary_set = {
+        _ensure_hash(str(x))
+        for x in (raw.get("secondary_priority_tags") or [])
+        if str(x).strip()
+    }
     etf_map = {
         str(k).strip(): _ensure_hash(str(v))
         for k, v in (raw.get("theme_etf_map") or {}).items()
@@ -92,9 +98,10 @@ def load_taxonomy_rules(yaml_path: Path) -> TaxonomyRules:
     }
 
     return TaxonomyRules(
-        version=str(raw.get("version") or "1.0.0"),
+        version=str(raw.get("version") or "1.1.0"),
         shell_sectors=[str(x).strip() for x in (raw.get("shell_sectors") or []) if str(x).strip()],
         noise_tags=noise_set,
+        secondary_priority_tags=secondary_set,
         canonical_tags=canonical_tags,
         alias_to_canonical=alias_to_canonical,
         theme_etf_map=etf_map,
@@ -134,7 +141,7 @@ def normalize_single_tag(raw_tag: str, rules: TaxonomyRules) -> str | None:
     key = _norm_key(raw_tag)
     if not key:
         return None
-    # Check canonical alias map first so curated aliases (e.g. 기업밸류업 -> #밸류업·금융) resolve cleanly
+    # Check canonical alias map first so curated aliases (e.g. 지주사/저PBR/밸류업 -> #상법개정·밸류업) resolve cleanly
     if key in rules.alias_to_canonical:
         return rules.alias_to_canonical[key]
     if key in rules.noise_tags:
@@ -150,6 +157,68 @@ def normalize_single_tag(raw_tag: str, rules: TaxonomyRules) -> str | None:
 def re_clean_tag(raw: str) -> str:
     cleaned = str(raw).strip().lstrip("#")
     return " ".join(cleaned.split())
+
+
+FINANCIAL_HOLDING_SECTORS: tuple[str, ...] = (
+    "은행",
+    "증권",
+    "보험",
+    "생명보험",
+    "손해보험",
+    "다각화된금융",
+    "금융",
+    "기타금융",
+    "지주사",
+    "복합기업",
+)
+
+COMMERCIAL_ACT_TAG = "#상법개정·밸류업"
+
+
+def _is_commercial_act_value_stock(
+    rec: UniverseRecord,
+    *,
+    raw_naver_themes: list[str],
+    standard_sector: str,
+    industry_group: str,
+) -> tuple[bool, bool]:
+    """Identify whether a stock belongs to `#상법개정·밸류업` via holding/financial/low-PBR fundamentals.
+
+    Returns:
+        (should_add_commercial_act_tag, is_holding_or_financial_core)
+    """
+    sector_hay = f"{standard_sector} {industry_group} {rec.naver_industry}".lower()
+    name_str = rec.name.strip()
+
+    is_holding_name = any(
+        suffix in name_str for suffix in ("지주", "홀딩스", "Holdings")
+    )
+    is_holding_theme = any("지주사" in t for t in raw_naver_themes)
+    is_financial_sector = any(s in sector_hay for s in FINANCIAL_HOLDING_SECTORS)
+    is_core_governance = is_holding_name or is_holding_theme or is_financial_sector
+
+    pbr = rec.pbr
+    per = rec.per
+    div_y = rec.div_yield
+
+    # 1. Core financial/holding companies (banks, brokers, insurers, holding cos) with low/moderate PBR
+    if is_core_governance and (
+        is_holding_name
+        or is_holding_theme
+        or any(s in sector_hay for s in ("은행", "증권", "보험", "생명보험", "손해보험"))
+        or (pbr is not None and 0.0 < pbr <= 0.90)
+    ):
+        return True, True
+
+    # 2. General deep low-PBR asset/value plays (filter out distressed penny deficit stocks)
+    if pbr is not None and 0.0 < pbr <= 0.55:
+        is_profitable = per is not None and per > 0.0
+        is_dividend_payer = div_y is not None and div_y >= 2.0
+        is_substantial_cap = rec.market_cap_100m >= 1500.0
+        if is_profitable or is_dividend_payer or is_substantial_cap:
+            return True, False
+
+    return False, is_core_governance
 
 
 def build_normalized_master(
@@ -171,7 +240,15 @@ def build_normalized_master(
         l3_tags = list(layer3.inferred_tags_by_code.get(code, []))
         dart_pivots = list(layer3.dart_pivots_by_code.get(code, []))
 
-        # 1. Normalize automated tags in priority order: ETF PDF > Layer 3 DART/LLM > Naver Themes
+        # 1. Sector resolution & shell-sector flag
+        standard_sector = rec.wics_sector or rec.naver_industry or "미분류"
+        industry_group = rec.wics_industry_group or rec.naver_industry or standard_sector
+        is_shell_sector = any(
+            sh in f"{standard_sector} {industry_group} {rec.naver_industry}".lower()
+            for sh in shell_lower
+        )
+
+        # 2. Normalize automated tags in priority order: ETF PDF > Layer 3 DART/LLM > Naver Themes
         auto_canonical: list[str] = []
         auto_granular: list[str] = []
 
@@ -193,24 +270,54 @@ def build_normalized_master(
         for t in raw_naver_themes:
             _push_tag(t)
 
-        # Keep canonical tags first, followed by top granular non-noise Naver themes
-        merged_tags: list[str] = [*auto_canonical, *auto_granular[:6]]
-
-        # 2. Sector resolution & shell-sector flag
-        standard_sector = rec.wics_sector or rec.naver_industry or "미분류"
-        industry_group = rec.wics_industry_group or rec.naver_industry or standard_sector
-        is_shell_sector = any(
-            sh in f"{standard_sector} {industry_group} {rec.naver_industry}".lower()
-            for sh in shell_lower
+        # 3. Quantitative Low-PBR / Financial / Holding Co -> `#상법개정·밸류업` enrichment
+        is_low_pbr_value, is_core_governance = _is_commercial_act_value_stock(
+            rec,
+            raw_naver_themes=raw_naver_themes,
+            standard_sector=standard_sector,
+            industry_group=industry_group,
         )
+        added_via_low_pbr = False
+        if is_low_pbr_value and COMMERCIAL_ACT_TAG in rules.canonical_tags:
+            if COMMERCIAL_ACT_TAG not in auto_canonical:
+                auto_canonical.append(COMMERCIAL_ACT_TAG)
+                added_via_low_pbr = True
 
-        # Fallback: if a non-shell stock still has zero hashtags, derive a hashtag from its WICS industry group
+        # 4. Smart ordering for secondary_priority_tags (e.g. `#상법개정·밸류업`):
+        #    - For operating tech/industrial/bio companies with a clear industry canonical tag
+        #      (not a holding/financial/shell company), keep the core operating tag first and
+        #      place `#상법개정·밸류업` right behind it.
+        #    - For holding companies, financials, shell-sector deep-value plays (e.g. 조광피혁),
+        #      or stocks without another industry canonical tag, promote `#상법개정·밸류업` to #1!
+        non_secondary_canon = [
+            t for t in auto_canonical if t not in rules.secondary_priority_tags
+        ]
+        secondary_canon = [
+            t for t in auto_canonical if t in rules.secondary_priority_tags
+        ]
+        if secondary_canon:
+            promote_secondary = (
+                is_core_governance
+                or is_shell_sector
+                or not non_secondary_canon
+            )
+            if promote_secondary:
+                ordered_canonical = [*secondary_canon, *non_secondary_canon]
+            else:
+                ordered_canonical = [*non_secondary_canon, *secondary_canon]
+        else:
+            ordered_canonical = auto_canonical
+
+        # Keep canonical tags first, followed by top granular non-noise Naver themes
+        merged_tags: list[str] = [*ordered_canonical, *auto_granular[:6]]
+
+        # Fallback: if a stock still has zero hashtags, derive a hashtag from its WICS industry group
         if not merged_tags and industry_group and industry_group != "미분류":
             fallback_tag = normalize_single_tag(industry_group, rules) or _ensure_hash(industry_group)
             if fallback_tag:
                 merged_tags.append(fallback_tag)
 
-        # 3. Non-destructive Manual Overrides (STRICT HIGHEST PRIORITY)
+        # 5. Non-destructive Manual Overrides (STRICT HIGHEST PRIORITY)
         has_manual_override = False
         user_note = ""
         primary_tag = merged_tags[0] if merged_tags else _ensure_hash(industry_group or "기타")
@@ -241,6 +348,8 @@ def build_normalized_master(
             sources.append("NAVER_THEME")
         if etf_tags:
             sources.append("ETF_PDF")
+        if added_via_low_pbr:
+            sources.append("KRX_FUNDAMENTAL_LOW_PBR")
         if l3_tags or dart_pivots:
             sources.append("DART_LLM_AUDIT")
         if has_manual_override:
@@ -260,6 +369,9 @@ def build_normalized_master(
             "etf_sources": etf_sources,
             "dart_pivots": dart_pivots,
             "market_cap_100m": rec.market_cap_100m,
+            "pbr": rec.pbr,
+            "per": rec.per,
+            "div_yield": rec.div_yield,
             "has_manual_override": has_manual_override,
             "manual_note": user_note,
             "sources": list(dict.fromkeys(sources)),
