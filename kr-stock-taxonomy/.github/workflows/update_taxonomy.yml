@@ -6,7 +6,7 @@ name: Update KRX Stock Taxonomy
 
 on:
   schedule:
-    - cron: "0 12 * * 0"
+    - cron: "23 12 * * 0"  # 매주 일요일 21:23 KST (비정각 실행)
   workflow_dispatch:
     inputs:
       skip_etf:

@@ -52,7 +52,9 @@ def test_deployment_and_workflow_configs_exist_and_valid() -> None:
     assert pwa_manifest.is_file()
 
     snap_txt = snapshot_wf.read_text(encoding="utf-8")
-    assert 'cron: "0 1,3,5,7 * * 1-5"' in snap_txt
+    assert 'cron: "7 1 * * 1-5"' in snap_txt
+    assert 'cron: "11 7 * * 1-5"' in snap_txt
+    assert "--skip-if-exists" in snap_txt
     assert "workflow_dispatch:" in snap_txt
     assert "contents: write" in snap_txt
     assert "python -m src.builder" in snap_txt
@@ -72,7 +74,7 @@ def test_deployment_and_workflow_configs_exist_and_valid() -> None:
     theme_dict_file = REPO_ROOT / "data" / "meta" / "theme_dictionary.json"
 
     assert refresh_wf.is_file()
-    assert 'cron: "0 13 * * 0"' in refresh_wf.read_text(encoding="utf-8")
+    assert 'cron: "17 13 * * 0"' in refresh_wf.read_text(encoding="utf-8")
     assert custom_themes.is_file()
     ct_json = json.loads(custom_themes.read_text(encoding="utf-8"))
     assert "ticker_overrides" in ct_json

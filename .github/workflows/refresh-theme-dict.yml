@@ -1,11 +1,11 @@
 name: Refresh KRX Theme Master Dictionary
 
-# 매주 일요일 밤 22:00 KST (UTC 13:00) 네이버 전체 업종/테마 마스터 사전을 갱신합니다.
+# 매주 일요일 밤 22:17 KST (UTC 13:17, 비정각 실행) 네이버 전체 업종/테마 마스터 사전을 갱신합니다.
 # (평일 스냅샷 배치에서도 파일이 없거나 7일 이상 경과한 경우에만 자동 보강합니다.)
 
 on:
   schedule:
-    - cron: "0 13 * * 0"
+    - cron: "17 13 * * 0"
   workflow_dispatch:
 
 permissions:

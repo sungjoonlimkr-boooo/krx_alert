@@ -329,10 +329,12 @@ def build_snapshot(
     config: PipelineConfig | None = None,
     provider: DataProvider | None = None,
     force_holiday: bool = False,
+    skip_if_exists: bool = False,
 ) -> MarketSnapshot | None:
     """Run the full 2-stage batch pipeline and persist static JSON outputs.
 
-    Returns `None` when skipped due to a KRX holiday (unless `force_holiday=True`).
+    Returns `None` when skipped due to a KRX holiday (unless `force_holiday=True`)
+    or when `skip_if_exists=True` and `{date}/{slot}.json` already exists.
     """
     t0 = time.perf_counter()
     cfg = config or PipelineConfig()
@@ -346,6 +348,16 @@ def build_snapshot(
         else cast(SlotCode, slot)
     )
     slot_def = SLOT_DEFINITIONS[resolved_slot]
+
+    # Fast guard for backup cron runs: skip immediately if slot snapshot already exists
+    existing_slot_path = cfg.output_dir / date_str / f"{resolved_slot}.json"
+    if skip_if_exists and existing_slot_path.is_file():
+        logger.info(
+            "Skipping backup build: snapshot %s already exists.",
+            existing_slot_path,
+        )
+        return None
+
     data_provider = provider or NaverDataProvider(cfg.http)
 
     # 1. Holiday Guard (prevents overwriting latest.json on holidays)
@@ -789,6 +801,11 @@ def _parse_cli_args() -> argparse.Namespace:
         action="store_true",
         help="Run even if target date is detected as a KRX market holiday",
     )
+    parser.add_argument(
+        "--skip-if-exists",
+        action="store_true",
+        help="Exit cleanly without rebuilding if target date/slot JSON already exists",
+    )
     return parser.parse_args()
 
 
@@ -809,9 +826,10 @@ def main() -> None:
         target_date=target_d,
         config=cfg,
         force_holiday=args.force,
+        skip_if_exists=args.skip_if_exists,
     )
     if snap is None:
-        print("KRX market holiday detected — skipped snapshot generation cleanly.")
+        print("Skipped snapshot generation cleanly (holiday or slot already exists).")
     else:
         print(
             f"Generated {snap.meta.date}/{snap.meta.slot}.json & latest.json "

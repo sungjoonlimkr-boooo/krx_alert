@@ -2,25 +2,31 @@ name: KRX Pulse Snapshot Batch
 
 # ============================================================================
 # 실행 스케줄 안내 (KST = UTC + 9시간)
-# 기본 설정: 평일(월~금) KST 10:00 / 12:00 / 14:00 / 16:00 자동 실행
-#   - KST 10:00 -> UTC 01:00
-#   - KST 12:00 -> UTC 03:00
-#   - KST 14:00 -> UTC 05:00
-#   - KST 16:00 -> UTC 07:00
+# GitHub Actions 정시(:00) 트래픽 폭주로 인한 Cron 드롭/지연을 방지하기 위해
+# 비정각 분(Primary) + 30분 뒤 자동 백업(Backup) 이중 스케줄로 운영합니다.
+#   - 10:00 회차 (`1000`): UTC 01:07 (10:07 KST) + 백업 UTC 01:37 (10:37 KST)
+#   - 12:00 회차 (`1200`): UTC 03:07 (12:07 KST) + 백업 UTC 03:37 (12:37 KST)
+#   - 14:00 회차 (`1400`): UTC 05:07 (14:07 KST) + 백업 UTC 05:37 (14:37 KST)
+#   - 16:00 회차 (`1600`): UTC 07:11 (16:11 KST) + 백업 UTC 07:41 (16:41 KST)
 #
-# [시간 미세 조정 방법]
-# 예를 들어 KST 10:05 / 12:05 / 14:35 / 16:10 으로 미세 조정하려면:
-#   1) 아래 cron 목록을 다음과 같이 수정하고:
-#        - cron: "5 1,3 * * 1-5"    # KST 10:05, 12:05
-#        - cron: "35 5 * * 1-5"     # KST 14:35
-#        - cron: "10 7 * * 1-5"     # KST 16:10
-#   2) `pipeline/src/config.py` 의 `SLOT_DEFINITIONS` 내 `target_hm` 튜플도
-#      동일한 KST 시/분으로 맞춰주면 `--slot auto` 가 가장 가까운 회차로 자동 매핑됩니다.
+# ※ Primary가 정상 생성하면 Backup은 `--skip-if-exists`로 0초 만에 스킵합니다.
+# ※ Primary가 GitHub Actions 지연/드롭으로 누락되어도 Backup이 해당 슬롯을 자동 보강합니다.
 # ============================================================================
 
 on:
   schedule:
-    - cron: "0 1,3,5,7 * * 1-5"
+    # 10:00 KST (Primary + Backup)
+    - cron: "7 1 * * 1-5"
+    - cron: "37 1 * * 1-5"
+    # 12:00 KST (Primary + Backup)
+    - cron: "7 3 * * 1-5"
+    - cron: "37 3 * * 1-5"
+    # 14:00 KST (Primary + Backup)
+    - cron: "7 5 * * 1-5"
+    - cron: "37 5 * * 1-5"
+    # 16:00 KST 장마감 확정 수급 (Primary + Backup)
+    - cron: "11 7 * * 1-5"
+    - cron: "41 7 * * 1-5"
   workflow_dispatch:
     inputs:
       slot:
@@ -83,9 +89,26 @@ jobs:
           # 선택 시크릿: 미설정 시 에러 없이 네이버 공시/기본 분석으로 정상 동작 (Graceful Degradation)
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
           SLOT_ARG="${{ github.event.inputs.slot || 'auto' }}"
+
+          # schedule 실행 시 cron 지연이 발생해도 정확한 회차 슬롯으로 고정 매핑
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            case "$SCHEDULE_CRON" in
+              "7 1 * * 1-5"|"37 1 * * 1-5") SLOT_ARG="1000" ;;
+              "7 3 * * 1-5"|"37 3 * * 1-5") SLOT_ARG="1200" ;;
+              "7 5 * * 1-5"|"37 5 * * 1-5") SLOT_ARG="1400" ;;
+              "11 7 * * 1-5"|"41 7 * * 1-5") SLOT_ARG="1600" ;;
+            esac
+          fi
+
           CMD=(python -m src.builder --slot "$SLOT_ARG")
+
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            CMD+=(--skip-if-exists)
+          fi
 
           if [ -n "${{ github.event.inputs.target_date }}" ]; then
             CMD+=(--date "${{ github.event.inputs.target_date }}")
@@ -95,7 +118,7 @@ jobs:
             CMD+=(--force)
           fi
 
-          echo "Running: ${CMD[*]}"
+          echo "Running (${EVENT_NAME}, cron='${SCHEDULE_CRON}'): ${CMD[*]}"
           "${CMD[@]}"
 
       - name: Commit & push updated static JSON snapshots
@@ -108,7 +131,7 @@ jobs:
             git add data/meta
           fi
           if git diff --cached --quiet; then
-            echo "No snapshot changes (likely KRX holiday or unchanged data). Skipping commit."
+            echo "No snapshot changes (holiday, backup skip, or unchanged data). Skipping commit."
             exit 0
           fi
 
