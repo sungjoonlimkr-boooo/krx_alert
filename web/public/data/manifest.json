@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-29T19:43:57+09:00",
+  "updated_at": "2026-12-29T22:29:27+09:00",
   "latest_date": "2026-12-29",
-  "latest_slot": "1200",
-  "latest_path": "2026-12-29/1200.json",
+  "latest_slot": "1400",
+  "latest_path": "2026-12-29/1400.json",
   "dates": [
     {
       "date": "2026-12-29",
@@ -20,6 +20,13 @@
           "is_market_close": false,
           "generated_at": "2026-12-29T19:43:57+09:00",
           "path": "2026-12-29/1200.json"
+        },
+        {
+          "slot": "1400",
+          "label": "14:00",
+          "is_market_close": false,
+          "generated_at": "2026-12-29T22:29:27+09:00",
+          "path": "2026-12-29/1400.json"
         },
         {
           "slot": "1600",
