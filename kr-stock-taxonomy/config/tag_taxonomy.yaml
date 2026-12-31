@@ -3,7 +3,7 @@
 # 한국거래소(KRX) KRICS(9개 섹터 · 24개 산업그룹)를 Primary 계층 뼈대로 삼고,
 # 세분화 하위 분류 + 8개 교차·정책·글로벌 테마 태그로 전 종목을 클린 재평가합니다.
 
-version: "2.2.0"
+version: "2.3.0"
 taxonomy_standard: "KRICS-9x24-SubSegmented"
 
 # ============================================================================
@@ -187,6 +187,9 @@ cross_cutting_tags:
   "#조선기자재":
     category: "Sub-ValueChain / Shipbuilding"
     description: "선박엔진·LNG보냉재·피팅/밸브·선박블록·AM솔루션·선박용전장 등 조선기자재 밸류체인"
+  "#원전":
+    category: "Energy / Nuclear & SMR"
+    description: "대형 원전·SMR(소형모듈원전)·원전 설계/정비/시공·원전 기자재·원전 해체 밸류체인"
 
 # ============================================================================
 # 5. 네이버 79개 공식 업종 -> KRICS 24개 산업그룹 1차 베이스 매핑
@@ -328,8 +331,8 @@ theme_etf_map:
   "455850": "#AI_CapEx"        # SOL AI반도체소부장
   "395160": "#AI_CapEx"        # KODEX AI반도체TOP2플러스
   "487240": "#AI_CapEx"        # KODEX AI전력핵심설비 (변압기·전력망)
-  "0091P0": "#AI_CapEx"        # TIGER 코리아원자력
-  "434730": "#AI_CapEx"        # HANARO 원자력iSelect
+  "0091P0": "#원전"            # TIGER 코리아원자력
+  "434730": "#원전"            # HANARO 원자력iSelect
   "305720": "#2차전지"         # KODEX 2차전지산업
   "462010": "#2차전지"         # TIGER 2차전지소재Fn
   "466920": "#조선"            # SOL 조선TOP3플러스

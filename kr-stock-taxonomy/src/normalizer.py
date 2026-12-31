@@ -167,6 +167,10 @@ RARE_EARTH_RE = re.compile(
     r"(희토류|희귀금속|페라이트|영구자석|네오디뮴|NdFeB|텅스텐|갈륨|게르마늄|안티모니|산화희토)",
     re.IGNORECASE,
 )
+NUCLEAR_RE = re.compile(
+    r"(원자력|원전|SMR|소형모듈원전|핵연료|방사성\s*폐기물|원전\s*해체|핵융합)",
+    re.IGNORECASE,
+)
 
 # Curated anchor sets for stocks whose KSIC/Naver labels diverge from KRICS conventions
 PURE_CONGLOMERATE_HOLDINGS_CODES: set[str] = {
@@ -482,6 +486,32 @@ PURE_SHIPBUILDER_CODES: set[str] = {
     "010140",  # 삼성중공업
     "439260",  # 대한조선
     "097230",  # HJ중공업
+}
+
+NUCLEAR_ANCHOR_CODES: set[str] = {
+    "034020",  # 두산에너빌리티 (주기기·SMR)
+    "052690",  # 한전기술 (원전 설계)
+    "051600",  # 한전KPS (원전 정비)
+    "130660",  # 한전산업 (원전/발전 운전)
+    "015760",  # 한국전력 (원전 운영/수출)
+    "000720",  # 현대건설 (원전·SMR 시공)
+    "047040",  # 대우건설 (원전 시공)
+    "083650",  # 비에이치아이 (보조기기·HRSG)
+    "032820",  # 우리기술 (원전 MMIS 계측제어)
+    "105840",  # 우진 (원전 계측기)
+    "046120",  # 오르비텍 (방사선 관리·해체)
+    "006910",  # 보성파워텍 (원전 철골/전력기자재)
+    "094820",  # 일진파워 (원전/핵융합 정비)
+    "100840",  # SNT에너지 (원전 열교환기)
+    "126720",  # 수산인더스트리 (원전 정비)
+    "388050",  # 지투파워 (원전 수배전반)
+    "053690",  # 한미글로벌 (원전 PM)
+    "036190",  # 금화피에스시 (원전 정비)
+    "042370",  # 비츠로테크 (원전/핵융합)
+    "044490",  # 태웅 (원전 단조)
+    "098070",  # 한텍 (원전/에너지 기자재)
+    "348350",  # 위드텍 (원전 해체·모니터링)
+    "136150",  # 원일티엔아이 (원전 해체·수소)
 }
 
 
@@ -1091,6 +1121,17 @@ def _evaluate_cross_cutting_tags(
     )
     if is_ship_equip:
         _add("#조선기자재")
+
+    # 15. #원전 (Nuclear Power & SMR: 대형원전·SMR·설계/정비/시공·기자재·해체·핵융합)
+    is_nuclear = (
+        code in NUCLEAR_ANCHOR_CODES
+        or "#원전" in etf_set
+        or any(t in theme_set for t in ("원자력발전", "원자력발전소 해체", "핵융합에너지"))
+        or NUCLEAR_RE.search(hay) is not None
+        or "#원전" in dart_set
+    )
+    if is_nuclear:
+        _add("#원전")
 
     return cross
 

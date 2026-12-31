@@ -47,6 +47,7 @@ KEYWORD_TO_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(미중\s*갈등|수출통제|관세\s*부과|보복\s*관세)", re.IGNORECASE), "#미중갈등"),
     (re.compile(r"(한한령|단체관광|면세점|중국\s*공연|판호)", re.IGNORECASE), "#한한령해제"),
     (re.compile(r"(선박용?\s*엔진|조선기자재|선박\s*블록|보냉재|관이음쇠|피팅|선박\s*부품)", re.IGNORECASE), "#조선기자재"),
+    (re.compile(r"(원전|원자력|SMR|소형모듈원전|핵연료|원전\s*해체)", re.IGNORECASE), "#원전"),
 )
 
 
