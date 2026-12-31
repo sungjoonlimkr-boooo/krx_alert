@@ -152,6 +152,21 @@ SPACEX_RE = re.compile(
     r"(스페이스X|SpaceX|스타링크|Starlink|저궤도\s*위성\s*안테나|발사체\s*특수합금|초내열합금)",
     re.IGNORECASE,
 )
+AGENTIC_AI_RE = re.compile(
+    r"(에이전틱\s*AI|AI\s*에이전트|생성형\s*AI|LLM|대규모\s*언어모델|거대\s*언어모델|"
+    r"챗봇|대화형\s*AI|음성\s*AI|AI\s*소프트웨어|AI\s*플랫폼|AI\s*최적화|경량화\s*소프트웨어)",
+    re.IGNORECASE,
+)
+CYBERSECURITY_RE = re.compile(
+    r"(정보보안|사이버\s*보안|네트워크\s*보안|클라우드\s*보안|엔드포인트|NAC|EDR|방화벽|"
+    r"악성코드|백신\s*소프트웨어|암호화|양자암호|보안관제|보안\s*솔루션|통합보안|인증|"
+    r"생체인증|디지털\s*포렌식|제로트러스트|웹방화벽|망분리|접근제어|DLP|SIEM)",
+    re.IGNORECASE,
+)
+RARE_EARTH_RE = re.compile(
+    r"(희토류|희귀금속|페라이트|영구자석|네오디뮴|NdFeB|텅스텐|갈륨|게르마늄|안티모니|산화희토)",
+    re.IGNORECASE,
+)
 
 # Curated anchor sets for stocks whose KSIC/Naver labels diverge from KRICS conventions
 PURE_CONGLOMERATE_HOLDINGS_CODES: set[str] = {
@@ -305,6 +320,110 @@ SPACEX_ANCHOR_CODES: set[str] = {
     "027360",  # 아주IB투자
     "274090",  # 켄코아에어로스페이스
     "211270",  # AP위성
+}
+
+AGENTIC_AI_ANCHOR_CODES: set[str] = {
+    "035420",  # NAVER
+    "035720",  # 카카오
+    "018260",  # 삼성SDS
+    "017670",  # SK텔레콤
+    "012510",  # 더존비즈온
+    "304100",  # 솔트룩스
+    "402030",  # 코난테크놀로지
+    "047560",  # 이스트소프트
+    "301300",  # 바이브컴퍼니
+    "377480",  # 마음AI
+    "041020",  # 폴라리스오피스
+    "030520",  # 한글과컴퓨터
+    "300080",  # 플리토
+    "108860",  # 셀바스AI
+    "486990",  # 노타
+}
+
+CYBERSECURITY_ANCHOR_CODES: set[str] = {
+    "263860",  # 지니언스
+    "053800",  # 안랩
+    "067920",  # 이글루
+    "411080",  # 샌즈랩
+    "136540",  # 윈스테크넷
+    "150900",  # 파수AI
+    "290270",  # 휴네시온
+    "434480",  # 모니터랩
+    "258790",  # 소프트캠프
+    "170790",  # 파이오링크
+    "042510",  # 라온시큐어
+    "158430",  # 아톤
+    "050960",  # 수산아이앤티
+    "275630",  # 에스에스알
+    "465480",  # 인스피언
+    "331740",  # 아우토크립트
+}
+
+RARE_EARTH_ANCHOR_CODES: set[str] = {
+    "047400",  # 유니온머티리얼
+    "000910",  # 유니온
+    "229640",  # LS에코에너지
+    "081150",  # 티플랙스
+    "127120",  # 제이에스링크
+    "075970",  # 동국알앤에스
+    "285490",  # 노바텍
+    "011230",  # 삼화전자
+    "004560",  # 현대비앤지스틸
+    "037370",  # EG
+    "222420",  # 쎄노텍
+    "010130",  # 고려아연
+    "005490",  # POSCO홀딩스
+}
+
+US_CHINA_CONFLICT_ANCHOR_CODES: set[str] = {
+    # 희토류 통제 핵심주
+    "047400",  # 유니온머티리얼
+    "000910",  # 유니온
+    "229640",  # LS에코에너지
+    "081150",  # 티플랙스
+    "127120",  # 제이에스링크
+    "075970",  # 동국알앤에스
+    "285490",  # 노바텍
+    "011230",  # 삼화전자
+    # 대두·사료 보복관세 핵심주
+    "007540",  # 샘표
+    "006880",  # 신송홀딩스
+    "248170",  # 샘표식품
+    "218150",  # 미래생명자원
+    "005860",  # 한일사료
+    "002140",  # 고려산업
+    "008040",  # 사조동아원
+    "027710",  # 팜스토리
+}
+
+HALLYU_ANCHOR_CODES: set[str] = {
+    # 면세점
+    "008770",  # 호텔신라
+    "004170",  # 신세계
+    "069960",  # 현대백화점
+    "204620",  # 글로벌텍스프리
+    # 카지노
+    "034230",  # 파라다이스
+    "114090",  # GKL
+    "032350",  # 롯데관광개발
+    # 여행
+    "039130",  # 하나투어
+    "080160",  # 모두투어
+    "104620",  # 노랑풍선
+    # 엔터테인먼트·콘텐츠·미디어
+    "352820",  # 하이브
+    "041510",  # 에스엠
+    "122870",  # 와이지엔터테인먼트
+    "035900",  # JYP Ent.
+    "035760",  # CJ ENM
+    "253450",  # 스튜디오드래곤
+    "034120",  # SBS
+    # 중국 매출/인지도 핵심 화장품
+    "090430",  # 아모레퍼시픽
+    "051900",  # LG생활건강
+    "192820",  # 코스맥스
+    "161890",  # 한국콜마
+    "278470",  # 에이피알
 }
 
 
@@ -820,6 +939,72 @@ def _evaluate_cross_cutting_tags(
     )
     if is_spacex:
         _add("#스페이스X")
+
+    # 9. #에이전틱AI (Agentic AI: LLM·AI 에이전트·대화형 AI·AI 최적화 SW/플랫폼)
+    is_agentic_ai = (
+        code in AGENTIC_AI_ANCHOR_CODES
+        or (
+            krics_group in ("IT 소프트웨어", "IT 서비스", "콘텐츠", "통신서비스")
+            and (
+                "AI 챗봇(챗GPT 등)" in theme_set
+                or AGENTIC_AI_RE.search(hay) is not None
+            )
+        )
+        or "#에이전틱AI" in dart_set
+    )
+    if is_agentic_ai:
+        _add("#에이전틱AI")
+
+    # 10. #사이버보안 (Cybersecurity: 네트워크·클라우드·엔드포인트 보안, 제로트러스트, 양자암호)
+    is_cybersecurity = (
+        code in CYBERSECURITY_ANCHOR_CODES
+        or (
+            "보안주(정보)" in theme_set
+            and krics_group in ("IT 소프트웨어", "IT 서비스", "IT 하드웨어", "기업서비스")
+        )
+        or (
+            krics_group in ("IT 소프트웨어", "IT 서비스", "IT 하드웨어")
+            and CYBERSECURITY_RE.search(hay) is not None
+        )
+        or "#사이버보안" in dart_set
+    )
+    if is_cybersecurity:
+        _add("#사이버보안")
+
+    # 11. #희토류 (Rare Earths: 희토류·희귀금속·페라이트·영구자석·대체재)
+    is_rare_earth = (
+        code in RARE_EARTH_ANCHOR_CODES
+        or "희귀금속(희토류 등)" in theme_set
+        or RARE_EARTH_RE.search(hay) is not None
+        or "#희토류" in dart_set
+    )
+    if is_rare_earth:
+        _add("#희토류")
+
+    # 12. #미중갈등 (US-China Tensions: 희토류 수출통제, 대두/사료 보복관세)
+    is_us_china = (
+        code in US_CHINA_CONFLICT_ANCHOR_CODES
+        or "희귀금속(희토류 등)" in theme_set
+        or "콩/대두" in theme_set
+        or "#미중갈등" in dart_set
+    )
+    if is_us_china:
+        _add("#미중갈등")
+
+    # 13. #한한령해제 (China Hallyu Ban Lifting: 면세점·카지노·여행·엔터·드라마·중국향 화장품)
+    is_hallyu = (
+        code in HALLYU_ANCHOR_CODES
+        or (
+            any(
+                t in theme_set
+                for t in ("면세점", "카지노", "여행", "엔터테인먼트", "영상콘텐츠", "영화", "음원/음반")
+            )
+            and krics_sector in ("소비재", "미디어·콘텐츠", "모빌리티")
+        )
+        or "#한한령해제" in dart_set
+    )
+    if is_hallyu:
+        _add("#한한령해제")
 
     return cross
 

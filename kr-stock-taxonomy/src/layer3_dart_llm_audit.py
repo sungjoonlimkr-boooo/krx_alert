@@ -41,6 +41,11 @@ KEYWORD_TO_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(로봇|휴머노이드|협동로봇|액추에이터|자율주행)", re.IGNORECASE), "#피지컬AI"),
     (re.compile(r"(지주회사|지주사\s*전환|인적분할)", re.IGNORECASE), "#지주사"),
     (re.compile(r"(상법\s*개정|자사주\s*소각|주식소각|밸류업|주주환원|지배구조|공개매수)", re.IGNORECASE), "#상법개정"),
+    (re.compile(r"(에이전틱\s*AI|AI\s*에이전트|생성형\s*AI|LLM|대규모언어모델)", re.IGNORECASE), "#에이전틱AI"),
+    (re.compile(r"(사이버\s*보안|정보보안|네트워크\s*보안|제로트러스트|양자암호)", re.IGNORECASE), "#사이버보안"),
+    (re.compile(r"(희토류|희귀금속|영구자석|페라이트)", re.IGNORECASE), "#희토류"),
+    (re.compile(r"(미중\s*갈등|수출통제|관세\s*부과|보복\s*관세)", re.IGNORECASE), "#미중갈등"),
+    (re.compile(r"(한한령|단체관광|면세점|중국\s*공연|판호)", re.IGNORECASE), "#한한령해제"),
 )
 
 

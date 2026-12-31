@@ -3,7 +3,7 @@
 # 한국거래소(KRX) KRICS(9개 섹터 · 24개 산업그룹)를 Primary 계층 뼈대로 삼고,
 # 세분화 하위 분류 + 8개 교차·정책·글로벌 테마 태그로 전 종목을 클린 재평가합니다.
 
-version: "2.0.0"
+version: "2.1.0"
 taxonomy_standard: "KRICS-9x24-SubSegmented"
 
 # ============================================================================
@@ -169,6 +169,21 @@ cross_cutting_tags:
   "#스페이스X":
     category: "Global Value-Chain"
     description: "스페이스X 발사체·스타링크 공급망, 특수합금·위성안테나·간접지분 투자 연동 종목군"
+  "#에이전틱AI":
+    category: "Cross-Tech"
+    description: "스스로 판단·계획·실행하는 AI 에이전트, LLM·대화형 AI·엔터프라이즈 AI 최적화 SW 및 플랫폼"
+  "#사이버보안":
+    category: "Cross-Tech / Security"
+    description: "네트워크·클라우드·엔드포인트 보안, 제로트러스트, 양자암호, 보안관제·인증 솔루션"
+  "#희토류":
+    category: "Resource / Supply Chain"
+    description: "희토류·희귀금속·페라이트·영구자석·대체재 및 비철금속 공급망"
+  "#미중갈등":
+    category: "Macro / Geopolitics"
+    description: "미·중 관세·수출통제 갈등 민감주 (희토류 통제·대두/사료 보복관세·공급망 탈중국)"
+  "#한한령해제":
+    category: "Policy / China Reopening"
+    description: "한한령 완화 및 한·중 문화·관광 개방 수혜주 (면세점·카지노·여행·엔터·드라마·화장품)"
 
 # ============================================================================
 # 5. 네이버 79개 공식 업종 -> KRICS 24개 산업그룹 1차 베이스 매핑
