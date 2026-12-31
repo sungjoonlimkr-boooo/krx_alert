@@ -81,6 +81,8 @@ class UniverseRecord:
     wics_sector: str = ""
     wics_industry_group: str = ""
     naver_industry: str = ""
+    ksic_industry: str = ""
+    products: str = ""
     market_cap_100m: float = 0.0
     close_price: float = 0.0
     change_pct: float = 0.0
@@ -335,6 +337,35 @@ def fetch_krx_fundamentals() -> dict[str, tuple[float | None, float | None, floa
     return {}
 
 
+def fetch_krx_desc_profiles() -> dict[str, tuple[str, str]]:
+    """Fetch KRX-DESC (`Industry` KSIC + `Products` description) via FinanceDataReader.
+
+    Returns:
+        {ticker_code: (ksic_industry, products_text)}
+    """
+    try:
+        desc_df = fdr.StockListing("KRX-DESC")
+        if desc_df is None or desc_df.empty:
+            return {}
+        out: dict[str, tuple[str, str]] = {}
+        for row in desc_df.itertuples(index=False):
+            code = str(getattr(row, "Code", "")).strip()
+            if not code:
+                continue
+            ind = str(getattr(row, "Industry", "") or "").strip()
+            prod = str(getattr(row, "Products", "") or "").strip()
+            if ind.lower() == "nan":
+                ind = ""
+            if prod.lower() == "nan":
+                prod = ""
+            out[code] = (ind, prod)
+        logger.info("KRX-DESC profiles loaded: %d tickers with KSIC/Products", len(out))
+        return out
+    except Exception as exc:
+        logger.warning("KRX-DESC profile load skipped (%s); continuing.", exc)
+        return {}
+
+
 def collect_krx_universe(
     *,
     include_konex: bool = False,
@@ -343,7 +374,7 @@ def collect_krx_universe(
     include_reit: bool = False,
     skip_wics: bool = False,
 ) -> dict[str, UniverseRecord]:
-    """Collect 100% of KRX KOSPI/KOSDAQ listed common stocks with WICS + Naver sectors + PBR/PER/DIV."""
+    """Collect 100% of KRX KOSPI/KOSDAQ listed common stocks with KRX-DESC, WICS, Naver, and PBR/PER/DIV."""
     logger.info("Layer 1: Fetching complete KRX StockListing via FinanceDataReader...")
     df = fdr.StockListing("KRX")
     if df is None or df.empty:
@@ -363,6 +394,7 @@ def collect_krx_universe(
 
     naver_ind_map = fetch_naver_industry_fallback()
     fundamentals_map = fetch_krx_fundamentals()
+    desc_map = fetch_krx_desc_profiles()
 
     universe: dict[str, UniverseRecord] = {}
     chg_col = "ChangesRatio" if "ChangesRatio" in df.columns else "ChagesRatio"
@@ -388,6 +420,7 @@ def collect_krx_universe(
         w_sec = wics_sector_map.get(code, "")
         w_grp = wics_group_map.get(code, "")
         n_ind = naver_ind_map.get(code, "")
+        ksic_ind, prod_txt = desc_map.get(code, ("", ""))
         pbr_v, per_v, div_v = fundamentals_map.get(code, (None, None, None))
 
         sources: list[str] = []
@@ -395,6 +428,8 @@ def collect_krx_universe(
             sources.append("WICS")
         if n_ind:
             sources.append("NAVER_INDUSTRY")
+        if ksic_ind or prod_txt:
+            sources.append("KRX_DESC")
         if pbr_v is not None:
             sources.append("KRX_FUNDAMENTAL")
 
@@ -411,6 +446,8 @@ def collect_krx_universe(
             wics_sector=w_sec or n_ind or "미분류",
             wics_industry_group=w_grp or n_ind or w_sec or "미분류",
             naver_industry=n_ind,
+            ksic_industry=ksic_ind,
+            products=prod_txt,
             market_cap_100m=round(marcap_krw / 100_000_000.0, 1),
             close_price=close_v,
             change_pct=round(chg_v, 2),
@@ -425,11 +462,12 @@ def collect_krx_universe(
         )
 
     logger.info(
-        "Layer 1 complete: %d KRX common stocks collected (KOSPI=%d, KOSDAQ=%d, WICS=%d, PBR=%d)",
+        "Layer 1 complete: %d KRX common stocks collected (KOSPI=%d, KOSDAQ=%d, WICS=%d, PBR=%d, DESC=%d)",
         len(universe),
         sum(1 for r in universe.values() if r.market == "KOSPI"),
         sum(1 for r in universe.values() if r.market == "KOSDAQ"),
         sum(1 for r in universe.values() if "WICS" in r.raw_sector_sources),
         sum(1 for r in universe.values() if r.pbr is not None),
+        sum(1 for r in universe.values() if r.products or r.ksic_industry),
     )
     return universe

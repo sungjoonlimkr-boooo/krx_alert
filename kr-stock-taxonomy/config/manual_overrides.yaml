@@ -1,60 +1,141 @@
 # 사용자 수동 오버라이드 설정 (최우선 순위 · 자동 갱신 시 절대 덮어쓰지 않음)
-#
-# 각 종목코드(6자리 문자열)별로 아래 필드를 자유롭게 지정할 수 있습니다:
-#   - pin_primary_tag: 대표 해시태그 고정 (예: "#AI반도체")
-#   - add_tags:        강제 추가할 해시태그 목록 (자동 태그와 병합)
-#   - remove_tags:     자동 수집된 잡태그 중 강제 제거할 태그 목록
-#   - override_sector: 표준 업종(WICS)을 수동으로 덮어쓸 경우 지정
-#   - lock_tags:       true 설정 시 자동 수집 태그를 무시하고 add_tags만 유지
-#   - note:            사용자 투자 메모 (master.json / CSV / changelog에 보존)
+# KRICS v2.0.0 체계 기준:
+#   - override_krics_sector:         KRICS 9개 섹터 강제 지정
+#   - override_krics_group:          KRICS 24개 산업그룹 강제 지정
+#   - override_krics_sub_category:   세분화 하위 분류 강제 지정
+#   - pin_primary_tag:               대표 해시태그 강제 고정
+#   - add_tags:                      강제 추가할 교차/세부 해시태그 목록
+#   - remove_tags:                   자동 평가된 태그 중 강제 제거할 태그 목록
+#   - lock_tags:                     true 설정 시 자동 태그를 무시하고 add_tags만 유지
+#   - note:                          사용자 투자 메모 (master.json / CSV / changelog에 보존)
 
 overrides:
   "005930":
-    pin_primary_tag: "#AI반도체"
+    override_krics_sector: "정보기술(IT)"
+    override_krics_group: "반도체 및 디스플레이"
+    override_krics_sub_category: "반도체"
+    pin_primary_tag: "#반도체"
     add_tags:
-      - "#AI반도체"
-      - "#반도체소부장"
-      - "#휴머노이드·로봇"
-    remove_tags:
-      - "#무선충전기술"
-      - "#아이폰"
-    note: "국내 대표 메모리·파운드리·HBM 종합반도체"
+      - "#AI_CapEx"
+      - "#데이터센터"
+    note: "IDM·메모리·파운드리·HBM 글로벌 종합반도체"
 
   "000660":
-    pin_primary_tag: "#AI반도체"
+    override_krics_sector: "정보기술(IT)"
+    override_krics_group: "반도체 및 디스플레이"
+    override_krics_sub_category: "반도체"
+    pin_primary_tag: "#반도체"
     add_tags:
-      - "#AI반도체"
-      - "#반도체소부장"
-    remove_tags:
-      - "#아이폰"
-    note: "HBM 글로벌 선도 메모리 반도체"
-
-  "027360":
-    pin_primary_tag: "#방산·우주항공"
-    add_tags:
-      - "#방산·우주항공"
-      - "#엔터·게임·콘텐츠"
-      - "#생성형AI·SW"
-    note: "창업투자 업종이나 스페이스X·야놀자·AI 스타트업 지분 재료로 주로 반응"
-
-  "100790":
-    pin_primary_tag: "#방산·우주항공"
-    add_tags:
-      - "#방산·우주항공"
-      - "#생성형AI·SW"
-    note: "창업투자 업종 · 스페이스X 및 AI 벤처 지분 모멘텀"
-
-  "307950":
-    pin_primary_tag: "#휴머노이드·로봇"
-    add_tags:
-      - "#휴머노이드·로봇"
-      - "#자율주행·전장"
-      - "#생성형AI·SW"
-    note: "현대차그룹 SW·피지컬 AI·로보틱스 핵심"
+      - "#AI_CapEx"
+      - "#데이터센터"
+    note: "HBM·AI 서버 메모리 글로벌 선도"
 
   "004700":
-    pin_primary_tag: "#상법개정·밸류업"
+    override_krics_sector: "소비재"
+    override_krics_group: "자유소비재"
+    override_krics_sub_category: "가전·의류·유통·호텔/레저"
     add_tags:
-      - "#상법개정·밸류업"
+      - "#상법개정"
     note: "초저PBR(0.4x)·고자사주 비중(46%+) 대표 상법개정(자사주 소각·주주 충실의무) 수혜주"
 
+  "027360":
+    override_krics_sector: "금융 및 부동산"
+    override_krics_group: "금융"
+    override_krics_sub_category: "금융"
+    add_tags:
+      - "#스페이스X"
+    note: "창업투자 · 스페이스X 등 글로벌 혁신기업 초기 지분 투자"
+
+  "100790":
+    override_krics_sector: "금융 및 부동산"
+    override_krics_group: "금융"
+    override_krics_sub_category: "금융"
+    add_tags:
+      - "#스페이스X"
+    note: "미래에셋벤처투자 · 스페이스X 간접 지분 투자 대표 수혜주"
+
+  "001430":
+    override_krics_sector: "소재"
+    override_krics_group: "소재"
+    override_krics_sub_category: "소재"
+    add_tags:
+      - "#지주사"
+      - "#상법개정"
+      - "#스페이스X"
+      - "#우주"
+    note: "세아베스틸지주 · 특수강·스페이스X 발사체 특수합금 공급망"
+
+  "295310":
+    override_krics_sector: "소재"
+    override_krics_group: "소재"
+    override_krics_sub_category: "소재"
+    add_tags:
+      - "#우주"
+      - "#스페이스X"
+    note: "에이치브이엠 · 우주 발사체용 첨단 특수금속·스페이스X 공급망"
+
+  "189300":
+    override_krics_sector: "정보기술(IT)"
+    override_krics_group: "IT 하드웨어"
+    override_krics_sub_category: "IT 하드웨어"
+    add_tags:
+      - "#우주"
+      - "#스페이스X"
+    note: "인텔리안테크 · 저궤도 위성통신 안테나(스타링크·원웹)"
+
+  "012450":
+    override_krics_sector: "산업재"
+    override_krics_group: "자본재"
+    override_krics_sub_category: "방산"
+    pin_primary_tag: "#방산"
+    add_tags:
+      - "#우주"
+    note: "지상·항공방산 주력 + 누리호 발사체·우주항공 듀얼 태깅"
+
+  "047810":
+    override_krics_sector: "산업재"
+    override_krics_group: "자본재"
+    override_krics_sub_category: "우주"
+    pin_primary_tag: "#우주"
+    add_tags:
+      - "#방산"
+    note: "한국항공우주 · 위성·항공우주·완제기 방산 듀얼 태깅"
+
+  "272210":
+    override_krics_sector: "산업재"
+    override_krics_group: "자본재"
+    override_krics_sub_category: "우주"
+    pin_primary_tag: "#우주"
+    add_tags:
+      - "#방산"
+    note: "한화시스템 · 저궤도 위성통신·방산전자 듀얼 태깅"
+
+  "267260":
+    override_krics_sector: "산업재"
+    override_krics_group: "배터리 및 전기 장비"
+    override_krics_sub_category: "전력기기"
+    pin_primary_tag: "#전력기기"
+    add_tags:
+      - "#AI_CapEx"
+      - "#데이터센터"
+    note: "HD현대일렉트릭 · 북미 AI 데이터센터·초고압 변압기 핵심"
+
+  "005380":
+    override_krics_sector: "모빌리티"
+    override_krics_group: "자동차 및 부품"
+    override_krics_sub_category: "자동차"
+    pin_primary_tag: "#자동차"
+    add_tags:
+      - "#피지컬AI"
+      - "#상법개정"
+    note: "현대차 · 완성차·보스턴다이내믹스 피지컬AI·저PBR 주주환원"
+
+  "000270":
+    override_krics_sector: "모빌리티"
+    override_krics_group: "자동차 및 부품"
+    override_krics_sub_category: "자동차"
+    pin_primary_tag: "#자동차"
+    add_tags:
+      - "#피지컬AI"
+      - "#상법개정"
+    note: "기아 · 완성차·PBV/피지컬AI·주주환원"

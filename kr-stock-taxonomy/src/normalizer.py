@@ -1,22 +1,32 @@
-"""Hashtag Normalizer, Alias Resolver, and Non-Destructive Manual Override Merger.
+"""KRICS v2.0.0 Clean-Slate Classification Engine & Hashtag Generator.
 
-Merge & priority contract:
-1. Normalize every raw Naver theme, ETF PDF tag, and Layer 3 tag using
-   `config/tag_taxonomy.yaml` (`canonical_tags` alias lookup + `noise_tags` removal).
-2. Always format output hashtags with leading `#` and deduplicate preserving priority.
-3. Apply `config/manual_overrides.yaml` with **strict highest priority**:
-   - `override_sector`: replaces standard sector
-   - `lock_tags: true`: discards auto tags and keeps only `add_tags`
-   - `remove_tags`: removes unwanted auto-collected tags
-   - `add_tags`: prepends/merges user tags
-   - `pin_primary_tag`: pins primary `#해시태그` at index 0
-   - `note`: preserved verbatim on master record
-   `manual_overrides.yaml` is strictly read-only and never overwritten by automation.
+Replaces legacy Naver raw-theme passthrough with a strict two-axis KRICS architecture:
+1. Primary Taxonomy (Single Axis per Stock):
+   `KRICS Sector (9) > KRICS Industry Group (24) > Sub-Category`
+   Evaluated cleanly from scratch for 100% of KRX listed common stocks using:
+   - Official KRX-DESC (`Industry` KSIC + `Products` description)
+   - Naver 79 official industries & WICS industry groups mapped strictly to KRICS 9x24
+   - Domain-specific sub-category rules (반도체 vs 반도체 소부장 vs 디스플레이,
+     조선 vs 방산 vs 우주 vs 일반 기계·건설·인프라, 2차전지 vs 전력기기,
+     자동차 vs 자동차 부품 vs 피지컬 AI, 화장품 vs 자유소비재, 제약 vs 바이오,
+     복합기업/지주사, 미디어 vs 콘텐츠)
+2. Cross-Cutting / Policy / Global Theme Tags (0~8 Multi-Tags per Stock):
+   Evaluated independently against explicit qualification criteria:
+   - `#지주사`
+   - `#상법개정`
+   - `#피지컬AI`
+   - `#AI_CapEx`
+   - `#데이터센터`
+   - `#우주`
+   - `#방산`
+   - `#스페이스X`
+3. Non-Destructive Manual Overrides (`config/manual_overrides.yaml`) at strict highest priority.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -30,17 +40,290 @@ from src.layer3_dart_llm_audit import Layer3AuditOutput
 logger = logging.getLogger(__name__)
 
 
+# ============================================================================
+# Compiled Criteria Regexes for KRICS Sub-Category & Cross-Cutting Evaluation
+# ============================================================================
+
+# 1. Semiconductor vs Semicon SoBuJang vs Display
+DISPLAY_RE = re.compile(
+    r"(디스플레이|OLED|LCD|AMOLED|패널|백라이트|BLU|편광필름|광학필름|유기발광|마이크로LED|터치스크린패널)",
+    re.IGNORECASE,
+)
+SEMICON_SOBUJANG_RE = re.compile(
+    r"(반도체\s*(제조용\s*)?장비|후공정|전공정|검사장비|테스트\s*(장비|소켓|핸들러)|프로브카드|"
+    r"식각|증착|노광|세정|연마|CMP|포토레지스트|특수가스|전구체|실리콘\s*(링|부품|웨이퍼)|"
+    r"쿼츠|세라믹|리드프레임|패키징|OSAT|외주\s*조립|반도체\s*금형|반도체\s*부품|반도체\s*소재|"
+    r"반도체\s*재료|본더|본딩|다이싱|클린룸|유리기판|글라스\s*기판|PCB|기판)",
+    re.IGNORECASE,
+)
+SEMICON_CHIP_RE = re.compile(
+    r"(메모리\s*반도체|DRAM|NAND|HBM|파운드리|시스템\s*반도체|팹리스|Fabless|SoC|MCU|DDI|"
+    r"반도체\s*설계|반도체\s*IP|비메모리|전력반도체|센서\s*반도체|이미지센서|통신칩|AI\s*반도체|NPU)",
+    re.IGNORECASE,
+)
+
+# 2. Shipbuilding / Defense / Space / General Capital Goods
+SHIPBUILDING_RE = re.compile(
+    r"(선박|조선|해양플랜트|선박용\s*엔진|선박엔진|선박기자재|보냉재|LNG\s*운반선|LNG선|함정\s*건조|컨테이너선|벌크선)",
+    re.IGNORECASE,
+)
+SPACE_PRIMARY_RE = re.compile(
+    r"(인공위성|위성체|위성\s*시스템|위성\s*영상|위성통신|발사체|우주발사|우주항공|항공우주|우주선|로켓\s*엔진|저궤도\s*위성)",
+    re.IGNORECASE,
+)
+DEFENSE_RE = re.compile(
+    r"(방위산업|방산|무기체계|유도무기|미사일|전차|장갑차|자주포|화포|탄약|군수|군용|전투기|함정|레이더|전술통신|국방)",
+    re.IGNORECASE,
+)
+GROUND_DEFENSE_PRIMARY_RE = re.compile(
+    r"(전차|장갑차|자주포|유도무기|미사일|탄약|화포|특수방산|지상무기|군용차량|함정|방탄)",
+    re.IGNORECASE,
+)
+
+# 3. Battery vs Power Equipment
+BATTERY_PRIMARY_RE = re.compile(
+    r"(이차전지|2차전지|양극재|양극활물질|음극재|음극활물질|전해액|전해질|분리막|전지\s*케이스|"
+    r"리튬이온전지|전고체\s*전지|원통형\s*전지|각형\s*전지|파우치형|배터리\s*(셀|모듈|팩|장비|소재|리사이클링|재활용)|ESS\s*전지)",
+    re.IGNORECASE,
+)
+POWER_EQUIP_RE = re.compile(
+    r"(변압기|초고압|배전반|차단기|개폐기|전력기기|전력설비|전력케이블|초고압\s*케이블|전선|송배전|발전기|전동기|UPS|스마트그리드|전력변환)",
+    re.IGNORECASE,
+)
+
+# 4. Mobility: Auto / Auto Parts / Physical AI / Mobility Services
+PHYSICAL_AI_PRIMARY_RE = re.compile(
+    r"(협동로봇|휴머노이드|산업용\s*로봇|서비스\s*로봇|물류\s*로봇|자율주행\s*로봇|보행로봇|"
+    r"로봇\s*(제조|부품|솔루션|시스템|자동화)|액추에이터|정밀\s*감속기|하모닉\s*감속기|라이다|LiDAR)",
+    re.IGNORECASE,
+)
+PHYSICAL_AI_CROSS_RE = re.compile(
+    r"(로봇|휴머노이드|협동로봇|액추에이터|감속기|자율주행|라이다|LiDAR|ADAS|스마트팩토리|공장\s*자동화|무인운반|AGV|AMR)",
+    re.IGNORECASE,
+)
+MOBILITY_SERVICE_RE = re.compile(
+    r"(항공여객|항공운송|여객운송|카셰어링|차량공유|모빌리티\s*플랫폼|렌터카|택시\s*플랫폼|여객\s*철도)",
+    re.IGNORECASE,
+)
+
+# 5. Energy vs Basic Chemicals vs Materials
+ENERGY_RENEWABLE_RE = re.compile(
+    r"(정유|석유정제|원유|LPG|도시가스|태양광|태양전지|폴리실리콘|풍력\s*발전|풍력타워|수소\s*충전|연료전지|신재생\s*에너지)",
+    re.IGNORECASE,
+)
+MATERIALS_RE = re.compile(
+    r"(철강|제철|강관|특수강|스테인리스|비철금속|아연|구리|알루미늄|니켈|티타늄|특수합금|초내열합금|희토류|시멘트|비금속광물|석회석)",
+    re.IGNORECASE,
+)
+
+# 6. Cosmetics vs Discretionary / Pharma vs Bio / Media vs Contents
+COSMETICS_RE = re.compile(
+    r"(화장품|코스메틱|스킨케어|색조|마스크팩|뷰티\s*디바이스|화장품\s*(용기|원료|ODM|OEM))",
+    re.IGNORECASE,
+)
+BIO_PRIMARY_RE = re.compile(
+    r"(바이오시밀러|바이오의약품|항체\s*신약|이중항체|ADC|항체약물접합체|유전자\s*치료|세포\s*치료|"
+    r"줄기세포|CDMO|바이오\s*위탁생산|신약\s*개발\s*플랫폼|면역항암|mRNA|RNA\s*치료|펩타이드|비만치료제|GLP-1)",
+    re.IGNORECASE,
+)
+TRADITIONAL_PHARMA_RE = re.compile(
+    r"(전문의약품|일반의약품|OTC|제네릭|원료의약품|완제의약품|한방의약품|수액제|점안제|소화제|항생제|진통제)",
+    re.IGNORECASE,
+)
+MEDIA_BROADCAST_RE = re.compile(
+    r"(방송|지상파|케이블TV|종합편성|광고대행|광고\s*기획|디지털\s*광고|출판|신문|잡지|드라마\s*제작|영화\s*배급)",
+    re.IGNORECASE,
+)
+HOLDING_PRODUCT_RE = re.compile(
+    r"(지주회사|지주사업|자회사\s*관리|경영자문|브랜드\s*로열티)",
+    re.IGNORECASE,
+)
+
+# 7. Cross-Cutting AI_CapEx / DataCenter / SpaceX / Holding Criteria
+AI_CAPEX_HW_RE = re.compile(
+    r"(FC-BGA|MLB|다층인쇄회로기판|고다층\s*기판|AI\s*서버|MLCC|적층세라믹|광트랜시버|광통신|고속\s*커넥터|서버용\s*기판|네트워크\s*장비)",
+    re.IGNORECASE,
+)
+DATACENTER_RE = re.compile(
+    r"(데이터센터|IDC|AIDC|클라우드|Cloud|MSP|코로케이션|액침냉각|냉각\s*장치|칠러|항온항습|공조|HVAC|UPS|무정전전원|광트랜시버|광통신)",
+    re.IGNORECASE,
+)
+SPACEX_RE = re.compile(
+    r"(스페이스X|SpaceX|스타링크|Starlink|저궤도\s*위성\s*안테나|발사체\s*특수합금|초내열합금)",
+    re.IGNORECASE,
+)
+
+# Curated anchor sets for stocks whose KSIC/Naver labels diverge from KRICS conventions
+PURE_CONGLOMERATE_HOLDINGS_CODES: set[str] = {
+    "034730",  # SK
+    "003550",  # LG
+    "000150",  # 두산
+    "402340",  # SK스퀘어
+    "078930",  # GS
+    "001040",  # CJ
+    "006260",  # LS
+    "000880",  # 한화
+    "004800",  # 효성
+    "004990",  # 롯데지주
+    "267250",  # HD현대
+    "002020",  # 코오롱
+    "180640",  # 한진칼
+    "000240",  # 한국앤컴퍼니
+    "383800",  # LX홀딩스
+    "000210",  # DL
+    "363280",  # 티와이홀딩스
+    "003380",  # 하림지주
+    "003030",  # 세아제강지주
+    "058650",  # 세아홀딩스
+    "084690",  # 대상홀딩스
+    "072710",  # 농심홀딩스
+    "001800",  # 오리온홀딩스
+    "027410",  # BGF
+    "009970",  # 영원무역홀딩스
+    "010060",  # OCI홀딩스
+    "001230",  # 동국홀딩스
+    "005250",  # 녹십자홀딩스
+    "008930",  # 한미사이언스
+    "000640",  # 동아쏘시오홀딩스
+    "001630",  # 종근당홀딩스
+    "003090",  # 대웅
+}
+
+# Anchors matching benchmark document primary assignments where Naver/KSIC is ambiguous
+DOC_PRIMARY_ANCHORS: dict[str, tuple[str, str, str]] = {
+    # IT > 반도체 및 디스플레이
+    "005930": ("정보기술(IT)", "반도체 및 디스플레이", "반도체"),          # 삼성전자
+    "000660": ("정보기술(IT)", "반도체 및 디스플레이", "반도체"),          # SK하이닉스
+    "000990": ("정보기술(IT)", "반도체 및 디스플레이", "반도체"),          # DB하이텍
+    "108320": ("정보기술(IT)", "반도체 및 디스플레이", "반도체"),          # LX세미콘
+    "042700": ("정보기술(IT)", "반도체 및 디스플레이", "반도체 소부장"),   # 한미반도체
+    "058470": ("정보기술(IT)", "반도체 및 디스플레이", "반도체 소부장"),   # 리노공업
+    "039030": ("정보기술(IT)", "반도체 및 디스플레이", "반도체 소부장"),   # 이오테크닉스
+    "034220": ("정보기술(IT)", "반도체 및 디스플레이", "디스플레이"),      # LG디스플레이
+    "213420": ("정보기술(IT)", "반도체 및 디스플레이", "디스플레이"),      # 덕산네오룩스
+    # IT > HW / SW / Service
+    "009150": ("정보기술(IT)", "IT 하드웨어", "IT 하드웨어"),              # 삼성전기
+    "011070": ("정보기술(IT)", "IT 하드웨어", "IT 하드웨어"),              # LG이노텍
+    "189300": ("정보기술(IT)", "IT 하드웨어", "IT 하드웨어"),              # 인텔리안테크
+    "012510": ("정보기술(IT)", "IT 소프트웨어", "IT 소프트웨어"),          # 더존비즈온
+    "263860": ("정보기술(IT)", "IT 소프트웨어", "IT 소프트웨어"),          # 지니언스
+    "018260": ("정보기술(IT)", "IT 서비스", "IT 서비스"),                  # 삼성SDS
+    # 산업재 > 자본재 (조선 / 방산 / 우주 / 일반)
+    "009540": ("산업재", "자본재", "조선"),                                # HD한국조선해양
+    "329180": ("산업재", "자본재", "조선"),                                # HD현대중공업
+    "042660": ("산업재", "자본재", "조선"),                                # 한화오션
+    "010140": ("산업재", "자본재", "조선"),                                # 삼성중공업
+    "071970": ("산업재", "자본재", "조선"),                                # HD현대마린엔진
+    "012450": ("산업재", "자본재", "방산"),                                # 한화에어로스페이스
+    "064350": ("산업재", "자본재", "방산"),                                # 현대로템
+    "079550": ("산업재", "자본재", "방산"),                                # LIG넥스원
+    "047810": ("산업재", "자본재", "우주"),                                # 한국항공우주
+    "272210": ("산업재", "자본재", "우주"),                                # 한화시스템
+    "099320": ("산업재", "자본재", "우주"),                                # 쎄트렉아이
+    "000720": ("산업재", "자본재", "일반 기계·건설·인프라"),               # 현대건설
+    "241560": ("산업재", "자본재", "일반 기계·건설·인프라"),               # 두산밥캣
+    # 산업재 > 배터리 및 전기 장비
+    "373220": ("산업재", "배터리 및 전기 장비", "2차전지"),                # LG에너지솔루션
+    "006400": ("산업재", "배터리 및 전기 장비", "2차전지"),                # 삼성SDI
+    "086520": ("산업재", "배터리 및 전기 장비", "2차전지"),                # 에코프로
+    "247540": ("산업재", "배터리 및 전기 장비", "2차전지"),                # 에코프로비엠
+    "003670": ("산업재", "배터리 및 전기 장비", "2차전지"),                # 포스코퓨처엠
+    "066970": ("산업재", "배터리 및 전기 장비", "2차전지"),                # 엘앤에프
+    "267260": ("산업재", "배터리 및 전기 장비", "전력기기"),               # HD현대일렉트릭
+    "298040": ("산업재", "배터리 및 전기 장비", "전력기기"),               # 효성중공업
+    "010120": ("산업재", "배터리 및 전기 장비", "전력기기"),               # LS ELECTRIC
+    "103590": ("산업재", "배터리 및 전기 장비", "전력기기"),               # 일진전기
+    "062040": ("산업재", "배터리 및 전기 장비", "전력기기"),               # 산일전기
+    # 산업재 > 기업서비스 / 무역·물류 / 복합기업
+    "012750": ("산업재", "기업서비스", "기업서비스"),                      # 에스원
+    "011200": ("산업재", "무역 및 물류", "무역 및 물류"),                  # HMM
+    "000120": ("산업재", "무역 및 물류", "무역 및 물류"),                  # CJ대한통운
+    "047050": ("산업재", "무역 및 물류", "무역 및 물류"),                  # 포스코인터내셔널
+    # 모빌리티 > 자동차 및 부품 (자동차 / 부품 / 피지컬AI) & 서비스
+    "005380": ("모빌리티", "자동차 및 부품", "자동차"),                    # 현대차
+    "000270": ("모빌리티", "자동차 및 부품", "자동차"),                    # 기아
+    "012330": ("모빌리티", "자동차 및 부품", "자동차 부품"),               # 현대모비스
+    "204320": ("모빌리티", "자동차 및 부품", "자동차 부품"),               # HL만도
+    "161390": ("모빌리티", "자동차 및 부품", "자동차 부품"),               # 한국타이어앤테크놀로지
+    "277810": ("모빌리티", "자동차 및 부품", "피지컬 AI"),                 # 레인보우로보틱스
+    "454910": ("모빌리티", "자동차 및 부품", "피지컬 AI"),                 # 두산로보틱스
+    "108490": ("모빌리티", "자동차 및 부품", "피지컬 AI"),                 # 로보티즈
+    "003490": ("모빌리티", "모빌리티 서비스", "모빌리티 서비스"),          # 대한항공
+    "403550": ("모빌리티", "모빌리티 서비스", "모빌리티 서비스"),          # 쏘카
+    # 에너지화학 & 소재
+    "096770": ("에너지화학", "에너지", "에너지"),                          # SK이노베이션
+    "009830": ("에너지화학", "에너지", "에너지"),                          # 한화솔루션
+    "051910": ("에너지화학", "기초화학", "기초화학"),                      # LG화학
+    "011170": ("에너지화학", "기초화학", "기초화학"),                      # 롯데케미칼
+    "015760": ("에너지화학", "유틸리티", "유틸리티"),                      # 한국전력
+    "036460": ("에너지화학", "유틸리티", "유틸리티"),                      # 한국가스공사
+    "005490": ("소재", "소재", "소재"),                                    # POSCO홀딩스
+    "010130": ("소재", "소재", "소재"),                                    # 고려아연
+    # 소비재
+    "090430": ("소비재", "자유소비재", "화장품"),                          # 아모레퍼시픽
+    "192820": ("소비재", "자유소비재", "화장품"),                          # 코스맥스
+    "161890": ("소비재", "자유소비재", "화장품"),                          # 한국콜마
+    "278470": ("소비재", "자유소비재", "화장품"),                          # 에이피알
+    "066570": ("소비재", "자유소비재", "가전·의류·유통·호텔/레저"),        # LG전자
+    "383220": ("소비재", "자유소비재", "가전·의류·유통·호텔/레저"),        # F&F
+    "004170": ("소비재", "자유소비재", "가전·의류·유통·호텔/레저"),        # 신세계
+    "008770": ("소비재", "자유소비재", "가전·의류·유통·호텔/레저"),        # 호텔신라
+    "033780": ("소비재", "필수소비재", "필수소비재"),                      # KT&G
+    "003230": ("소비재", "필수소비재", "필수소비재"),                      # 삼양식품
+    "004370": ("소비재", "필수소비재", "필수소비재"),                      # 농심
+    # 금융 및 부동산
+    "105560": ("금융 및 부동산", "금융", "금융"),                          # KB금융
+    "006800": ("금융 및 부동산", "금융", "금융"),                          # 미래에셋증권
+    "032830": ("금융 및 부동산", "금융", "금융"),                          # 삼성생명
+    # 헬스케어
+    "000100": ("헬스케어", "제약 및 바이오", "제약"),                      # 유한양행
+    "128940": ("헬스케어", "제약 및 바이오", "제약"),                      # 한미약품
+    "001060": ("헬스케어", "제약 및 바이오", "제약"),                      # JW중외제약
+    "207940": ("헬스케어", "제약 및 바이오", "바이오"),                    # 삼성바이오로직스
+    "068270": ("헬스케어", "제약 및 바이오", "바이오"),                    # 셀트리온
+    "196170": ("헬스케어", "제약 및 바이오", "바이오"),                    # 알테오젠
+    "214450": ("헬스케어", "헬스케어 제품 및 서비스", "헬스케어 제품 및 서비스"),  # 파마리서치
+    "214150": ("헬스케어", "헬스케어 제품 및 서비스", "헬스케어 제품 및 서비스"),  # 클래시스
+    "328130": ("헬스케어", "헬스케어 제품 및 서비스", "헬스케어 제품 및 서비스"),  # 루닛
+    # 미디어·콘텐츠
+    "017670": ("미디어·콘텐츠", "통신서비스", "통신서비스"),               # SK텔레콤
+    "030200": ("미디어·콘텐츠", "통신서비스", "통신서비스"),               # KT
+    "030000": ("미디어·콘텐츠", "미디어", "미디어"),                       # 제일기획
+    "035760": ("미디어·콘텐츠", "미디어", "미디어"),                       # CJ ENM
+    "035420": ("미디어·콘텐츠", "콘텐츠", "콘텐츠"),                       # NAVER
+    "035720": ("미디어·콘텐츠", "콘텐츠", "콘텐츠"),                       # 카카오
+    "259960": ("미디어·콘텐츠", "콘텐츠", "콘텐츠"),                       # 크래프톤
+    "352820": ("미디어·콘텐츠", "콘텐츠", "콘텐츠"),                       # 하이브
+}
+
+SPACEX_ANCHOR_CODES: set[str] = {
+    "001430",  # 세아베스틸지주
+    "295310",  # 에이치브이엠
+    "189300",  # 인텔리안테크
+    "100790",  # 미래에셋벤처투자
+    "006800",  # 미래에셋증권
+    "027360",  # 아주IB투자
+    "274090",  # 켄코아에어로스페이스
+    "211270",  # AP위성
+}
+
+
 @dataclass
 class TaxonomyRules:
-    """Loaded rules from `config/tag_taxonomy.yaml`."""
+    """Loaded KRICS v2.0.0 rules from `config/tag_taxonomy.yaml`."""
 
-    version: str = "1.1.0"
+    version: str = "2.0.0"
+    taxonomy_standard: str = "KRICS-9x24-SubSegmented"
+    krics_sectors: dict[str, dict[str, Any]] = field(default_factory=dict)
+    krics_industry_groups: dict[str, dict[str, str]] = field(default_factory=dict)
+    sub_category_tags: dict[str, str] = field(default_factory=dict)
+    cross_cutting_tags: dict[str, dict[str, Any]] = field(default_factory=dict)
+    naver_industry_to_krics_group: dict[str, str] = field(default_factory=dict)
+    wics_group_to_krics_group: dict[str, str] = field(default_factory=dict)
     shell_sectors: list[str] = field(default_factory=list)
-    noise_tags: set[str] = field(default_factory=set)
-    secondary_priority_tags: set[str] = field(default_factory=set)
-    canonical_tags: dict[str, dict[str, Any]] = field(default_factory=dict)
-    alias_to_canonical: dict[str, str] = field(default_factory=dict)
     theme_etf_map: dict[str, str] = field(default_factory=dict)
+    # Compatibility fields (canonical_tags = all valid KRICS + cross tags)
+    canonical_tags: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass
@@ -48,10 +331,13 @@ class ManualOverrideEntry:
     """Per-ticker manual override parsed from `config/manual_overrides.yaml`."""
 
     code: str
+    override_krics_sector: str | None = None
+    override_krics_group: str | None = None
+    override_krics_sub_category: str | None = None
+    override_sector: str | None = None  # Legacy alias for override_krics_sector
     pin_primary_tag: str | None = None
     add_tags: list[str] = field(default_factory=list)
     remove_tags: list[str] = field(default_factory=list)
-    override_sector: str | None = None
     lock_tags: bool = False
     note: str = ""
 
@@ -68,28 +354,20 @@ def _norm_key(raw: str) -> str:
 
 
 def load_taxonomy_rules(yaml_path: Path) -> TaxonomyRules:
-    """Load `config/tag_taxonomy.yaml` into normalized lookup structures."""
+    """Load KRICS v2.0.0 `config/tag_taxonomy.yaml`."""
     raw = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
-    canonical_tags: dict[str, dict[str, Any]] = {}
-    alias_to_canonical: dict[str, str] = {}
 
-    for c_tag, meta in (raw.get("canonical_tags") or {}).items():
-        canon = _ensure_hash(c_tag)
-        if not canon:
-            continue
-        meta_dict = meta if isinstance(meta, dict) else {}
-        canonical_tags[canon] = meta_dict
-        alias_to_canonical[_norm_key(canon)] = canon
-        for alias in meta_dict.get("aliases") or []:
-            ak = _norm_key(str(alias))
-            if ak:
-                alias_to_canonical[ak] = canon
-
-    noise_set = {_norm_key(x) for x in (raw.get("noise_tags") or []) if str(x).strip()}
-    secondary_set = {
-        _ensure_hash(str(x))
-        for x in (raw.get("secondary_priority_tags") or [])
-        if str(x).strip()
+    krics_sectors = raw.get("krics_sectors") or {}
+    krics_groups = raw.get("krics_industry_groups") or {}
+    sub_tags = {
+        str(k).strip(): _ensure_hash(str(v))
+        for k, v in (raw.get("sub_category_tags") or {}).items()
+        if str(k).strip() and str(v).strip()
+    }
+    cross_tags = {
+        _ensure_hash(str(k)): (v if isinstance(v, dict) else {})
+        for k, v in (raw.get("cross_cutting_tags") or {}).items()
+        if str(k).strip()
     }
     etf_map = {
         str(k).strip(): _ensure_hash(str(v))
@@ -97,19 +375,44 @@ def load_taxonomy_rules(yaml_path: Path) -> TaxonomyRules:
         if str(k).strip() and str(v).strip()
     }
 
+    # Build unified canonical_tags dictionary across all valid KRICS & cross tags
+    canonical: dict[str, dict[str, Any]] = {}
+    for sec, meta in krics_sectors.items():
+        t = _ensure_hash(meta.get("tag", ""))
+        if t:
+            canonical[t] = {"level": "krics_sector", "label": sec}
+    for grp, meta in krics_groups.items():
+        t = _ensure_hash(meta.get("tag", ""))
+        if t:
+            canonical[t] = {"level": "krics_industry_group", "label": grp}
+    for sub, t in sub_tags.items():
+        canonical[t] = {"level": "krics_sub_category", "label": sub}
+    for ct, meta in cross_tags.items():
+        canonical[ct] = {"level": "cross_cutting", **meta}
+
     return TaxonomyRules(
-        version=str(raw.get("version") or "1.1.0"),
+        version=str(raw.get("version") or "2.0.0"),
+        taxonomy_standard=str(raw.get("taxonomy_standard") or "KRICS-9x24-SubSegmented"),
+        krics_sectors=krics_sectors,
+        krics_industry_groups=krics_groups,
+        sub_category_tags=sub_tags,
+        cross_cutting_tags=cross_tags,
+        naver_industry_to_krics_group={
+            str(k).strip(): str(v).strip()
+            for k, v in (raw.get("naver_industry_to_krics_group") or {}).items()
+        },
+        wics_group_to_krics_group={
+            str(k).strip(): str(v).strip()
+            for k, v in (raw.get("wics_group_to_krics_group") or {}).items()
+        },
         shell_sectors=[str(x).strip() for x in (raw.get("shell_sectors") or []) if str(x).strip()],
-        noise_tags=noise_set,
-        secondary_priority_tags=secondary_set,
-        canonical_tags=canonical_tags,
-        alias_to_canonical=alias_to_canonical,
         theme_etf_map=etf_map,
+        canonical_tags=canonical,
     )
 
 
 def load_manual_overrides(yaml_path: Path) -> dict[str, ManualOverrideEntry]:
-    """Load `config/manual_overrides.yaml` safely (never modifies the file)."""
+    """Load `config/manual_overrides.yaml` safely (strictly read-only)."""
     if not yaml_path.is_file():
         return {}
     raw = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
@@ -122,12 +425,20 @@ def load_manual_overrides(yaml_path: Path) -> dict[str, ManualOverrideEntry]:
         pin = _ensure_hash(spec["pin_primary_tag"]) if spec.get("pin_primary_tag") else None
         add_tags = [_ensure_hash(t) for t in (spec.get("add_tags") or []) if str(t).strip()]
         remove_tags = [_ensure_hash(t) for t in (spec.get("remove_tags") or []) if str(t).strip()]
+        ov_sec = spec.get("override_krics_sector") or spec.get("override_sector")
         entries[code] = ManualOverrideEntry(
             code=code,
+            override_krics_sector=str(ov_sec).strip() if ov_sec else None,
+            override_krics_group=str(spec["override_krics_group"]).strip()
+            if spec.get("override_krics_group")
+            else None,
+            override_krics_sub_category=str(spec["override_krics_sub_category"]).strip()
+            if spec.get("override_krics_sub_category")
+            else None,
+            override_sector=str(ov_sec).strip() if ov_sec else None,
             pin_primary_tag=pin,
             add_tags=add_tags,
             remove_tags=remove_tags,
-            override_sector=str(spec["override_sector"]).strip() if spec.get("override_sector") else None,
             lock_tags=bool(spec.get("lock_tags", False)),
             note=str(spec.get("note") or "").strip(),
         )
@@ -137,88 +448,380 @@ def load_manual_overrides(yaml_path: Path) -> dict[str, ManualOverrideEntry]:
 
 
 def normalize_single_tag(raw_tag: str, rules: TaxonomyRules) -> str | None:
-    """Map raw theme/tag string to canonical `#해시태그` or None if blacklisted noise."""
+    """Validate/normalize a tag strictly against the KRICS v2.0.0 canonical tag universe."""
     key = _norm_key(raw_tag)
     if not key:
         return None
-    # Check canonical alias map first so curated aliases (e.g. 지주사/저PBR/밸류업 -> #상법개정·밸류업) resolve cleanly
-    if key in rules.alias_to_canonical:
-        return rules.alias_to_canonical[key]
-    if key in rules.noise_tags:
-        return None
-    for noise_kw in rules.noise_tags:
-        if len(noise_kw) >= 3 and noise_kw in key:
-            return None
-    # Keep granular Naver theme as normalized `#ThemeName` if not a noise tag
-    compact = re_clean_tag(raw_tag)
-    return _ensure_hash(compact) if compact else None
+    for canon in rules.canonical_tags:
+        if _norm_key(canon) == key:
+            return canon
+    for sub_name, sub_tag in rules.sub_category_tags.items():
+        if _norm_key(sub_name) == key:
+            return sub_tag
+    for grp_name, meta in rules.krics_industry_groups.items():
+        if _norm_key(grp_name) == key:
+            return _ensure_hash(meta["tag"])
+    for sec_name, meta in rules.krics_sectors.items():
+        if _norm_key(sec_name) == key:
+            return _ensure_hash(meta["tag"])
+    return None
 
 
-def re_clean_tag(raw: str) -> str:
-    cleaned = str(raw).strip().lstrip("#")
-    return " ".join(cleaned.split())
-
-
-FINANCIAL_HOLDING_SECTORS: tuple[str, ...] = (
-    "은행",
-    "증권",
-    "보험",
-    "생명보험",
-    "손해보험",
-    "다각화된금융",
-    "금융",
-    "기타금융",
-    "지주사",
-    "복합기업",
-)
-
-COMMERCIAL_ACT_TAG = "#상법개정·밸류업"
-
-
-def _is_commercial_act_value_stock(
+def _resolve_krics_primary(
     rec: UniverseRecord,
     *,
-    raw_naver_themes: list[str],
-    standard_sector: str,
-    industry_group: str,
-) -> tuple[bool, bool]:
-    """Identify whether a stock belongs to `#상법개정·밸류업` via holding/financial/low-PBR fundamentals.
+    raw_themes: list[str],
+    etf_tags: list[str],
+    rules: TaxonomyRules,
+) -> tuple[str, str, str]:
+    """Evaluate a stock from scratch into `(krics_sector, krics_industry_group, krics_sub_category)`."""
+    code = rec.code
+    name = rec.name.strip()
+    n_ind = rec.naver_industry.strip()
+    w_grp = rec.wics_industry_group.strip()
+    ksic = rec.ksic_industry.strip()
+    prod = rec.products.strip()
+    profile_text = f"{name} {ksic} {prod}"
+    theme_set = set(raw_themes)
+    etf_set = set(etf_tags)
 
-    Returns:
-        (should_add_commercial_act_tag, is_holding_or_financial_core)
-    """
-    sector_hay = f"{standard_sector} {industry_group} {rec.naver_industry}".lower()
-    name_str = rec.name.strip()
+    # 0. Exact KRICS benchmark anchors from document
+    if code in DOC_PRIMARY_ANCHORS:
+        return DOC_PRIMARY_ANCHORS[code]
 
-    is_holding_name = any(
-        suffix in name_str for suffix in ("지주", "홀딩스", "Holdings")
+    # 1. Pure/Operating Conglomerate Holding Companies -> 산업재 > 복합기업 > 지주사
+    if code in PURE_CONGLOMERATE_HOLDINGS_CODES:
+        return ("산업재", "복합기업", "지주사")
+
+    # 2. Base KRICS Industry Group from Naver 79 official industries -> WICS fallback -> KSIC fallback
+    group = rules.naver_industry_to_krics_group.get(n_ind, "")
+    if not group:
+        group = rules.wics_group_to_krics_group.get(w_grp, "")
+    if not group:
+        # KSIC keyword fallback so 0% of stocks remain unclassified
+        if re.search(r"반도체|전자부품|디스플레이", ksic):
+            group = "반도체 및 디스플레이" if re.search(r"반도체|디스플레이", profile_text) else "IT 하드웨어"
+        elif re.search(r"소프트웨어|컴퓨터\s*프로그래밍|게임", ksic):
+            group = "콘텐츠" if "게임" in profile_text else "IT 소프트웨어"
+        elif re.search(r"의약품|생물|바이오", ksic):
+            group = "제약 및 바이오"
+        elif re.search(r"의료용\s*기기", ksic):
+            group = "헬스케어 제품 및 서비스"
+        elif re.search(r"자동차", ksic):
+            group = "자동차 및 부품"
+        elif re.search(r"금융|보험|증권|신탁|투자", ksic):
+            group = "금융"
+        elif re.search(r"부동산", ksic):
+            group = "부동산"
+        elif re.search(r"화학|고무|플라스틱|석유", ksic):
+            group = "기초화학"
+        elif re.search(r"금속|철강|제철|비금속", ksic):
+            group = "소재"
+        elif re.search(r"식료품|음료|담배", ksic):
+            group = "필수소비재"
+        elif re.search(r"화장품|의복|섬유|소매|숙박|도매", ksic):
+            group = "자유소비재"
+        elif re.search(r"운송|창고|물류", ksic):
+            group = "무역 및 물류"
+        elif re.search(r"통신|방송|광고|출판|엔터", ksic):
+            group = "미디어" if re.search(r"방송|광고|출판", ksic) else "콘텐츠"
+        else:
+            group = "자본재"
+
+    # 3. Structural KRICS Reassignments (where KRICS differs from legacy GICS/Naver)
+    # 3a. Pure Robotics / Actuator / Physical AI companies -> 모빌리티 > 자동차 및 부품 > 피지컬 AI
+    if group in ("자본재", "배터리 및 전기 장비", "IT 하드웨어", "자동차 및 부품") and (
+        PHYSICAL_AI_PRIMARY_RE.search(f"{name} {prod}")
+        or ("로봇" in name and not re.search(r"게임|엔터|미디어", ksic))
+        or ("#피지컬AI" in etf_set and group in ("자본재", "자동차 및 부품") and "로봇" in f"{name} {prod}")
+    ):
+        return ("모빌리티", "자동차 및 부품", "피지컬 AI")
+
+    # 3b. Pure Secondary Battery (셀·소재·장비) placed in 화학/기계/소재 by Naver -> 산업재 > 배터리 및 전기 장비 > 2차전지
+    if group in ("기초화학", "자본재", "소재", "IT 하드웨어") and (
+        BATTERY_PRIMARY_RE.search(prod)
+        or (
+            "#2차전지" in etf_set
+            and not re.search(r"(석유화학|정유|완성차|통신|금융)", profile_text)
+        )
+    ):
+        return ("산업재", "배터리 및 전기 장비", "2차전지")
+
+    # 3c. Pure Power Equipment (변압기·초고압전선·배전반) placed in 자본재/소재 -> 산업재 > 배터리 및 전기 장비 > 전력기기
+    if group in ("자본재", "소재") and POWER_EQUIP_RE.search(prod) and not SHIPBUILDING_RE.search(prod):
+        if any(t in theme_set for t in ("전력설비", "전선")) or re.search(r"(변압기|전선|전력|일렉트릭)", name):
+            return ("산업재", "배터리 및 전기 장비", "전력기기")
+
+    # 3d. Non-financial pure holding companies detected by name + holding product
+    if (
+        group not in ("금융", "부동산", "소재")
+        and any(sfx in name for sfx in ("지주", "홀딩스", "Holdings"))
+        and (HOLDING_PRODUCT_RE.search(prod) or n_ind == "복합기업" or "지주사" in theme_set)
+    ):
+        return ("산업재", "복합기업", "지주사")
+
+    # 3e. Energy / Renewables placed in 화학/기계 -> 에너지화학 > 에너지
+    if group == "기초화학" and re.search(r"(정유|석유정제|태양광|태양전지|신재생에너지|LPG)", prod):
+        group = "에너지"
+
+    # 3f. Mobility platforms (카셰어링/렌터카) -> 모빌리티 > 모빌리티 서비스
+    if group in ("자유소비재", "기업서비스", "무역 및 물류") and MOBILITY_SERVICE_RE.search(prod):
+        group = "모빌리티 서비스"
+
+    # 3g. Broadcast/Drama/Ad studios inside Naver `방송과엔터테인먼트` -> 미디어·콘텐츠 > 미디어
+    if group == "콘텐츠" and n_ind == "방송과엔터테인먼트":
+        if MEDIA_BROADCAST_RE.search(f"{ksic} {prod}") and not re.search(
+            r"(음반|매니지먼트|엔터테인먼트|아이돌|아티스트|연예|게임|웹툰)", prod
+        ):
+            group = "미디어"
+
+    # Resolve KRICS Sector strictly from the 24-group table
+    sector = rules.krics_industry_groups[group]["sector"]
+
+    # 4. Sub-Category Granular Classification inside the resolved KRICS Industry Group
+    if group == "반도체 및 디스플레이":
+        if n_ind in ("디스플레이패널", "디스플레이장비및부품") or (
+            DISPLAY_RE.search(prod) and not SEMICON_CHIP_RE.search(prod) and not SEMICON_SOBUJANG_RE.search(prod)
+        ):
+            return (sector, group, "디스플레이")
+        if SEMICON_SOBUJANG_RE.search(f"{ksic} {prod}") or any(
+            t in theme_set for t in ("반도체 장비", "반도체 재료/부품", "유리기판", "HBM(고대역폭메모리)")
+        ) and not (SEMICON_CHIP_RE.search(prod) and not SEMICON_SOBUJANG_RE.search(prod)):
+            # Distinguish pure fabless/IDM from 장비/소재/부품/OSAT
+            if SEMICON_CHIP_RE.search(prod) and not SEMICON_SOBUJANG_RE.search(f"{ksic} {prod}"):
+                return (sector, group, "반도체")
+            return (sector, group, "반도체 소부장")
+        if SEMICON_CHIP_RE.search(f"{ksic} {prod}") or any(
+            t in theme_set for t in ("반도체 대표주(생산)", "시스템반도체", "뉴로모픽 반도체")
+        ):
+            return (sector, group, "반도체")
+        return (sector, group, "반도체 소부장")
+
+    if group == "자본재":
+        if n_ind == "조선" or "#조선" in etf_set or SHIPBUILDING_RE.search(prod) or any(
+            t in theme_set for t in ("조선", "조선기자재")
+        ):
+            return (sector, group, "조선")
+        if n_ind == "우주항공과국방" or "#방산" in etf_set or DEFENSE_RE.search(prod) or SPACE_PRIMARY_RE.search(prod):
+            if SPACE_PRIMARY_RE.search(f"{name} {prod}") and not GROUND_DEFENSE_PRIMARY_RE.search(prod):
+                return (sector, group, "우주")
+            return (sector, group, "방산")
+        return (sector, group, "일반 기계·건설·인프라")
+
+    if group == "배터리 및 전기 장비":
+        if POWER_EQUIP_RE.search(f"{ksic} {prod}") or any(t in theme_set for t in ("전력설비", "전선")) or n_ind == "전기장비":
+            if BATTERY_PRIMARY_RE.search(prod) and not re.search(r"(변압기|전선|배전반|차단기)", prod):
+                return (sector, group, "2차전지")
+            return (sector, group, "전력기기")
+        return (sector, group, "2차전지")
+
+    if group == "복합기업":
+        return (sector, group, "지주사")
+
+    if group == "자동차 및 부품":
+        if n_ind == "자동차" or re.search(r"(승용차|완성차|상용차|버스\s*제조|트럭\s*제조)", prod):
+            return (sector, group, "자동차")
+        if PHYSICAL_AI_PRIMARY_RE.search(f"{name} {prod}"):
+            return (sector, group, "피지컬 AI")
+        return (sector, group, "자동차 부품")
+
+    if group == "자유소비재":
+        if n_ind == "화장품" or "#화장품" in etf_set or COSMETICS_RE.search(prod):
+            return (sector, group, "화장품")
+        return (sector, group, "가전·의류·유통·호텔/레저")
+
+    if group == "제약 및 바이오":
+        if n_ind == "생물공학" or BIO_PRIMARY_RE.search(prod):
+            if TRADITIONAL_PHARMA_RE.search(prod) and n_ind == "제약" and not re.search(
+                r"(바이오시밀러|CDMO|항체|ADC|플랫폼|유전자|세포치료)", prod
+            ):
+                return (sector, group, "제약")
+            return (sector, group, "바이오")
+        return (sector, group, "제약")
+
+    # Industry groups without deeper split use the group name as sub_category
+    return (sector, group, group)
+
+
+def _evaluate_cross_cutting_tags(
+    rec: UniverseRecord,
+    *,
+    krics_sector: str,
+    krics_group: str,
+    krics_sub: str,
+    primary_tag: str,
+    raw_themes: list[str],
+    etf_tags: list[str],
+    dart_tags: list[str],
+) -> list[str]:
+    """Evaluate all 8 Cross-Cutting / Policy / Global Theme tags independently."""
+    code = rec.code
+    name = rec.name.strip()
+    prod = rec.products.strip()
+    ksic = rec.ksic_industry.strip()
+    hay = f"{name} {ksic} {prod}"
+    theme_set = set(raw_themes)
+    etf_set = set(etf_tags)
+    dart_set = set(dart_tags)
+    cross: list[str] = []
+
+    def _add(tag: str) -> None:
+        if tag != primary_tag and tag not in cross:
+            cross.append(tag)
+
+    # 1. #지주사 (Cross-Sector: 순수/사업/금융/에너지/제약 지주 포괄)
+    is_holding = (
+        krics_sub == "지주사"
+        or code in PURE_CONGLOMERATE_HOLDINGS_CODES
+        or any(sfx in name for sfx in ("지주", "홀딩스", "Holdings", "금융지주"))
+        or name in ("KB금융", "SK스퀘어", "한미사이언스", "SK", "LG", "GS", "CJ", "LS", "두산", "한화", "효성", "DL", "BGF")
+        or "지주사" in theme_set
+        or "#지주사" in etf_set
+        or HOLDING_PRODUCT_RE.search(prod) is not None
     )
-    is_holding_theme = any("지주사" in t for t in raw_naver_themes)
-    is_financial_sector = any(s in sector_hay for s in FINANCIAL_HOLDING_SECTORS)
-    is_core_governance = is_holding_name or is_holding_theme or is_financial_sector
+    if is_holding:
+        _add("#지주사")
 
+    # 2. #상법개정 (Policy / Governance Theme: 지주사 + 금융 + 자동차 + 저PBR 자본재/소재/자산가치주)
     pbr = rec.pbr
     per = rec.per
     div_y = rec.div_yield
+    is_profitable_or_div = (
+        (per is not None and per > 0.0)
+        or (div_y is not None and div_y >= 2.0)
+        or rec.market_cap_100m >= 1500.0
+    )
+    has_valueup_theme = any(
+        k in t
+        for t in raw_themes
+        for k in ("밸류업", "코리아 밸류업 지수")
+    )
+    is_commercial_act = (
+        (is_holding and (pbr is None or pbr <= 1.5))
+        or krics_group == "금융"
+        or krics_sub == "자동차"
+        or (
+            krics_group in ("자본재", "소재", "유틸리티", "무역 및 물류", "기초화학")
+            and pbr is not None
+            and 0.0 < pbr <= 0.70
+            and is_profitable_or_div
+        )
+        or (
+            pbr is not None
+            and 0.0 < pbr <= 0.55
+            and is_profitable_or_div
+        )
+        or (
+            ("#상법개정" in etf_set or has_valueup_theme)
+            and pbr is not None
+            and 0.0 < pbr <= 1.00
+        )
+        or "#상법개정" in dart_set
+    )
+    if is_commercial_act:
+        _add("#상법개정")
 
-    # 1. Core financial/holding companies (banks, brokers, insurers, holding cos) with low/moderate PBR
-    if is_core_governance and (
-        is_holding_name
-        or is_holding_theme
-        or any(s in sector_hay for s in ("은행", "증권", "보험", "생명보험", "손해보험"))
-        or (pbr is not None and 0.0 < pbr <= 0.90)
-    ):
-        return True, True
+    # 3. #피지컬AI (Cross-Tech: 로보틱스·자율주행·액추에이터·정밀센서)
+    has_robot_theme = any(
+        t in theme_set
+        for t in (
+            "피지컬 AI/휴머노이드 로봇",
+            "로봇(산업용/협동로봇 등)",
+            "자율주행차",
+        )
+    )
+    is_physical_ai = (
+        krics_sub == "피지컬 AI"
+        or krics_sub == "자동차"
+        or "#피지컬AI" in etf_set
+        or (
+            krics_group in ("자동차 및 부품", "IT 소프트웨어", "자본재", "IT 하드웨어")
+            and (has_robot_theme or PHYSICAL_AI_CROSS_RE.search(hay) is not None)
+        )
+        or (
+            krics_sub == "반도체 소부장"
+            and (has_robot_theme or PHYSICAL_AI_CROSS_RE.search(prod) is not None)
+        )
+        or "#피지컬AI" in dart_set
+    )
+    if is_physical_ai:
+        _add("#피지컬AI")
 
-    # 2. General deep low-PBR asset/value plays (filter out distressed penny deficit stocks)
-    if pbr is not None and 0.0 < pbr <= 0.55:
-        is_profitable = per is not None and per > 0.0
-        is_dividend_payer = div_y is not None and div_y >= 2.0
-        is_substantial_cap = rec.market_cap_100m >= 1500.0
-        if is_profitable or is_dividend_payer or is_substantial_cap:
-            return True, False
+    # 4. #AI_CapEx (Macro / Global CapEx: HBM·AI반도체·소부장, AI서버기판·MLCC·네트워크, 변압기·전력기기·원전)
+    has_ai_capex_theme = any(
+        t in theme_set
+        for t in (
+            "HBM(고대역폭메모리)",
+            "CXL(컴퓨트익스프레스링크)",
+            "소캠(SOCAMM)",
+            "유리기판",
+            "반도체 대표주(생산)",
+            "전력설비",
+            "전선",
+            "원자력발전",
+        )
+    )
+    is_ai_capex = (
+        "#AI_CapEx" in etf_set
+        or krics_sub == "전력기기"
+        or (krics_sub in ("반도체", "반도체 소부장") and (has_ai_capex_theme or re.search(r"(HBM|AI|고대역폭|패키징|메모리|유리기판|CXL)", prod, re.I)))
+        or (krics_group == "IT 하드웨어" and AI_CAPEX_HW_RE.search(hay) is not None)
+        or (krics_group in ("자본재", "유틸리티") and "원자력발전" in theme_set)
+        or "#AI_CapEx" in dart_set
+    )
+    if is_ai_capex:
+        _add("#AI_CapEx")
 
-    return False, is_core_governance
+    # 5. #데이터센터 (Cross-Infra: 클라우드·DC운영, 전력인프라·UPS, 공조/액침냉각, AI서버메모리·광통신)
+    has_dc_theme = any(
+        t in theme_set
+        for t in ("클라우드 컴퓨팅", "전력설비", "전선", "콜드체인(저온 유통)")
+    )
+    is_datacenter = (
+        krics_sub == "전력기기"
+        or (krics_group == "IT 서비스" and (has_dc_theme or DATACENTER_RE.search(hay) is not None))
+        or (krics_group in ("자본재", "IT 하드웨어", "IT 소프트웨어") and DATACENTER_RE.search(hay) is not None)
+        or (code in ("005930", "000660"))
+        or "#데이터센터" in dart_set
+    )
+    if is_datacenter:
+        _add("#데이터센터")
+
+    # 6. #우주 (Dual-Tagging: 발사체·위성·위성통신·우주항공부품 — 순수 우주/위성 기업 기준, 투자사 제외)
+    has_space_theme = "우주항공산업(누리호/인공위성 등)" in theme_set
+    is_space = (
+        krics_sub == "우주"
+        or has_space_theme
+        or SPACE_PRIMARY_RE.search(hay) is not None
+        or code in (SPACEX_ANCHOR_CODES - {"100790", "006800", "027360"})
+        or "#우주" in dart_set
+    )
+    if is_space:
+        _add("#우주")
+
+    # 7. #방산 (Dual-Tagging: 지상·해양·항공 방위산업)
+    has_defense_theme = "방위산업/전쟁 및 테러" in theme_set
+    is_defense = (
+        krics_sub == "방산"
+        or "#방산" in etf_set
+        or has_defense_theme
+        or (krics_group in ("자본재", "IT 하드웨어", "소재") and DEFENSE_RE.search(prod) is not None)
+        or "#방산" in dart_set
+    )
+    if is_defense:
+        _add("#방산")
+
+    # 8. #스페이스X (Global Value-Chain / Event Theme)
+    is_spacex = (
+        "스페이스X(SpaceX)" in theme_set
+        or code in SPACEX_ANCHOR_CODES
+        or SPACEX_RE.search(hay) is not None
+        or "#스페이스X" in dart_set
+    )
+    if is_spacex:
+        _add("#스페이스X")
+
+    return cross
 
 
 def build_normalized_master(
@@ -228,7 +831,7 @@ def build_normalized_master(
     rules: TaxonomyRules,
     overrides: dict[str, ManualOverrideEntry],
 ) -> dict[str, dict[str, Any]]:
-    """Merge Layer 1 + Layer 2 + Layer 3 + Manual Overrides into the canonical master dict."""
+    """Evaluate 100% of KRX stocks from scratch under KRICS v2.0.0 + 8 Cross-Cutting Tags."""
     shell_lower = [s.lower() for s in rules.shell_sectors]
     master: dict[str, dict[str, Any]] = {}
 
@@ -240,116 +843,95 @@ def build_normalized_master(
         l3_tags = list(layer3.inferred_tags_by_code.get(code, []))
         dart_pivots = list(layer3.dart_pivots_by_code.get(code, []))
 
-        # 1. Sector resolution & shell-sector flag
-        standard_sector = rec.wics_sector or rec.naver_industry or "미분류"
-        industry_group = rec.wics_industry_group or rec.naver_industry or standard_sector
-        is_shell_sector = any(
-            sh in f"{standard_sector} {industry_group} {rec.naver_industry}".lower()
-            for sh in shell_lower
-        )
-
-        # 2. Normalize automated tags in priority order: ETF PDF > Layer 3 DART/LLM > Naver Themes
-        auto_canonical: list[str] = []
-        auto_granular: list[str] = []
-
-        def _push_tag(raw_t: str) -> None:
-            norm = normalize_single_tag(raw_t, rules)
-            if not norm:
-                return
-            if norm in rules.canonical_tags:
-                if norm not in auto_canonical:
-                    auto_canonical.append(norm)
-            else:
-                if norm not in auto_granular:
-                    auto_granular.append(norm)
-
-        for t in etf_tags:
-            _push_tag(t)
-        for t in l3_tags:
-            _push_tag(t)
-        for t in raw_naver_themes:
-            _push_tag(t)
-
-        # 3. Quantitative Low-PBR / Financial / Holding Co -> `#상법개정·밸류업` enrichment
-        is_low_pbr_value, is_core_governance = _is_commercial_act_value_stock(
+        # 1. Clean-slate KRICS Primary Taxonomy Evaluation
+        krics_sector, krics_group, krics_sub = _resolve_krics_primary(
             rec,
-            raw_naver_themes=raw_naver_themes,
-            standard_sector=standard_sector,
-            industry_group=industry_group,
+            raw_themes=raw_naver_themes,
+            etf_tags=etf_tags,
+            rules=rules,
         )
-        added_via_low_pbr = False
-        if is_low_pbr_value and COMMERCIAL_ACT_TAG in rules.canonical_tags:
-            if COMMERCIAL_ACT_TAG not in auto_canonical:
-                auto_canonical.append(COMMERCIAL_ACT_TAG)
-                added_via_low_pbr = True
 
-        # 4. Smart ordering for secondary_priority_tags (e.g. `#상법개정·밸류업`):
-        #    - For operating tech/industrial/bio companies with a clear industry canonical tag
-        #      (not a holding/financial/shell company), keep the core operating tag first and
-        #      place `#상법개정·밸류업` right behind it.
-        #    - For holding companies, financials, shell-sector deep-value plays (e.g. 조광피혁),
-        #      or stocks without another industry canonical tag, promote `#상법개정·밸류업` to #1!
-        non_secondary_canon = [
-            t for t in auto_canonical if t not in rules.secondary_priority_tags
-        ]
-        secondary_canon = [
-            t for t in auto_canonical if t in rules.secondary_priority_tags
-        ]
-        if secondary_canon:
-            promote_secondary = (
-                is_core_governance
-                or is_shell_sector
-                or not non_secondary_canon
-            )
-            if promote_secondary:
-                ordered_canonical = [*secondary_canon, *non_secondary_canon]
-            else:
-                ordered_canonical = [*non_secondary_canon, *secondary_canon]
-        else:
-            ordered_canonical = auto_canonical
+        # Apply structural manual overrides before tag generation
+        if override is not None:
+            if override.override_krics_group and override.override_krics_group in rules.krics_industry_groups:
+                krics_group = override.override_krics_group
+                krics_sector = rules.krics_industry_groups[krics_group]["sector"]
+            if override.override_krics_sector:
+                krics_sector = override.override_krics_sector
+            if override.override_krics_sub_category:
+                krics_sub = override.override_krics_sub_category
 
-        # Keep canonical tags first, followed by top granular non-noise Naver themes
-        merged_tags: list[str] = [*ordered_canonical, *auto_granular[:6]]
+        sector_tag = _ensure_hash(
+            (rules.krics_sectors.get(krics_sector) or {}).get("tag") or krics_sector
+        )
+        group_tag = _ensure_hash(
+            (rules.krics_industry_groups.get(krics_group) or {}).get("tag") or krics_group
+        )
+        sub_tag = rules.sub_category_tags.get(krics_sub) or group_tag
 
-        # Fallback: if a stock still has zero hashtags, derive a hashtag from its WICS industry group
-        if not merged_tags and industry_group and industry_group != "미분류":
-            fallback_tag = normalize_single_tag(industry_group, rules) or _ensure_hash(industry_group)
-            if fallback_tag:
-                merged_tags.append(fallback_tag)
+        primary_tag = sub_tag
+        primary_tags = list(dict.fromkeys([t for t in (sub_tag, group_tag, sector_tag) if t]))
+        primary_path = (
+            f"{krics_sector} > {krics_group} > {krics_sub}"
+            if krics_sub != krics_group
+            else f"{krics_sector} > {krics_group}"
+        )
 
-        # 5. Non-destructive Manual Overrides (STRICT HIGHEST PRIORITY)
+        # 2. Independent Evaluation of 8 Cross-Cutting / Policy / Global Theme Tags
+        cross_tags = _evaluate_cross_cutting_tags(
+            rec,
+            krics_sector=krics_sector,
+            krics_group=krics_group,
+            krics_sub=krics_sub,
+            primary_tag=primary_tag,
+            raw_themes=raw_naver_themes,
+            etf_tags=etf_tags,
+            dart_tags=l3_tags,
+        )
+
+        # Unified deduplicated tag list: [primary_tag, *cross_tags, group_tag, sector_tag]
+        merged_tags = list(dict.fromkeys([primary_tag, *cross_tags, *primary_tags]))
+
+        # 3. Non-destructive Manual Overrides (STRICT HIGHEST PRIORITY)
         has_manual_override = False
         user_note = ""
-        primary_tag = merged_tags[0] if merged_tags else _ensure_hash(industry_group or "기타")
-
         if override is not None:
             has_manual_override = True
             user_note = override.note
-            if override.override_sector:
-                standard_sector = override.override_sector
-                industry_group = override.override_sector
 
             if override.lock_tags:
                 merged_tags = list(dict.fromkeys(override.add_tags))
+                cross_tags = [t for t in merged_tags if t in rules.cross_cutting_tags and t != primary_tag]
+                if merged_tags:
+                    primary_tag = merged_tags[0]
             else:
                 remove_keys = {_norm_key(t) for t in override.remove_tags}
-                filtered = [t for t in merged_tags if _norm_key(t) not in remove_keys]
-                merged_tags = list(dict.fromkeys([*override.add_tags, *filtered]))
+                cross_tags = [
+                    t
+                    for t in list(dict.fromkeys([*override.add_tags, *cross_tags]))
+                    if _norm_key(t) not in remove_keys and _norm_key(t) != _norm_key(primary_tag)
+                ]
+                filtered_all = [t for t in merged_tags if _norm_key(t) not in remove_keys]
+                merged_tags = list(
+                    dict.fromkeys([primary_tag, *cross_tags, *override.add_tags, *filtered_all])
+                )
 
             if override.pin_primary_tag:
                 pinned = override.pin_primary_tag
-                merged_tags = [pinned, *[t for t in merged_tags if _norm_key(t) != _norm_key(pinned)]]
                 primary_tag = pinned
-            elif merged_tags:
-                primary_tag = merged_tags[0]
+                cross_tags = [t for t in cross_tags if _norm_key(t) != _norm_key(pinned)]
+                merged_tags = [pinned, *[t for t in merged_tags if _norm_key(t) != _norm_key(pinned)]]
 
-        sources = list(rec.raw_sector_sources)
+        is_shell_sector = any(
+            sh in f"{krics_group} {rec.naver_industry}".lower()
+            for sh in shell_lower
+        )
+
+        sources = ["KRICS_V2", *rec.raw_sector_sources]
         if raw_naver_themes:
-            sources.append("NAVER_THEME")
+            sources.append("NAVER_THEME_SIGNAL")
         if etf_tags:
             sources.append("ETF_PDF")
-        if added_via_low_pbr:
-            sources.append("KRX_FUNDAMENTAL_LOW_PBR")
         if l3_tags or dart_pivots:
             sources.append("DART_LLM_AUDIT")
         if has_manual_override:
@@ -359,12 +941,22 @@ def build_normalized_master(
             "code": code,
             "name": rec.name,
             "market": rec.market,
-            "wics_sector": standard_sector,
-            "wics_industry_group": industry_group,
-            "naver_industry": rec.naver_industry,
-            "is_shell_sector": is_shell_sector,
+            # New KRICS v2.0.0 Primary Hierarchy
+            "krics_sector": krics_sector,
+            "krics_industry_group": krics_group,
+            "krics_sub_category": krics_sub,
+            "primary_path": primary_path,
             "primary_tag": primary_tag,
+            "primary_tags": primary_tags,
+            "cross_tags": cross_tags,
             "tags": merged_tags,
+            # Backward-compatible aliases (populated with KRICS values)
+            "wics_sector": krics_sector,
+            "wics_industry_group": krics_group,
+            "naver_industry": rec.naver_industry,
+            "ksic_industry": rec.ksic_industry,
+            "products": rec.products[:160],
+            "is_shell_sector": is_shell_sector,
             "raw_naver_themes": raw_naver_themes,
             "etf_sources": etf_sources,
             "dart_pivots": dart_pivots,

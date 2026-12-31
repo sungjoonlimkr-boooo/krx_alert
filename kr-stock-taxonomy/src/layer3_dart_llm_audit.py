@@ -31,19 +31,16 @@ BUSINESS_PIVOT_RE = re.compile(
     r"(상호변경|신규사업|영업양수|타법인주식및출자증권취득|합병결정|회사분할|단일판매|공급계약|신규시설투자|품목허가|임상)"
 )
 
-# Rule-based fallback keyword -> hashtag extractor when GEMINI_API_KEY is unset
+# Rule-based fallback keyword -> KRICS v2.0 cross-cutting hashtag extractor
 KEYWORD_TO_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"(스페이스X|우주|위성|방산|미사일|항공)", re.IGNORECASE), "#방산·우주항공"),
-    (re.compile(r"(HBM|AI반도체|파운드리|CXL|유리기판|NPU|반도체)", re.IGNORECASE), "#AI반도체"),
-    (re.compile(r"(로봇|휴머노이드|협동로봇|자동화)", re.IGNORECASE), "#휴머노이드·로봇"),
-    (re.compile(r"(생성형\s*AI|LLM|챗GPT|클라우드|AI\s*에이전트|사이버보안)", re.IGNORECASE), "#생성형AI·SW"),
-    (re.compile(r"(2차전지|이차전지|전고체|배터리|리튬|ESS)", re.IGNORECASE), "#2차전지·ESS"),
-    (re.compile(r"(변압기|전력기기|초고압|원전|SMR|전선)", re.IGNORECASE), "#AI전력·원전"),
-    (re.compile(r"(조선|LNG|해군|MRO|선박)", re.IGNORECASE), "#조선·해양플랜트"),
-    (re.compile(r"(임상|FDA|신약|비만치료제|GLP-1|항암|바이오|기술수출)", re.IGNORECASE), "#바이오·신약"),
-    (re.compile(r"(화장품|뷰티|미용기기|에스테틱)", re.IGNORECASE), "#K뷰티·화장품"),
-    (re.compile(r"(상법\s*개정|자사주|주식소각|밸류업|주주환원|지배구조|공개매수|지주사)", re.IGNORECASE), "#상법개정·밸류업"),
-    (re.compile(r"(스테이블코인|STO|가상자산|핀테크|인터넷은행)", re.IGNORECASE), "#금융·증권·보험"),
+    (re.compile(r"(스페이스X|SpaceX|스타링크|Starlink)", re.IGNORECASE), "#스페이스X"),
+    (re.compile(r"(인공위성|위성|발사체|우주|항공우주)", re.IGNORECASE), "#우주"),
+    (re.compile(r"(방산|방위산업|무기체계|미사일|전차|함정)", re.IGNORECASE), "#방산"),
+    (re.compile(r"(HBM|AI반도체|유리기판|CXL|초고압\s*변압기|전력기기|SMR|원전)", re.IGNORECASE), "#AI_CapEx"),
+    (re.compile(r"(데이터센터|AIDC|클라우드|액침냉각|광트랜시버)", re.IGNORECASE), "#데이터센터"),
+    (re.compile(r"(로봇|휴머노이드|협동로봇|액추에이터|자율주행)", re.IGNORECASE), "#피지컬AI"),
+    (re.compile(r"(지주회사|지주사\s*전환|인적분할)", re.IGNORECASE), "#지주사"),
+    (re.compile(r"(상법\s*개정|자사주\s*소각|주식소각|밸류업|주주환원|지배구조|공개매수)", re.IGNORECASE), "#상법개정"),
 )
 
 

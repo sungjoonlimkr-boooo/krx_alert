@@ -403,9 +403,10 @@ def classify_ticker_theme(
     tax_rec: dict[str, Any] = (taxonomy_master or {}).get(code) or {}
 
     official_sector = (
-        str(tax_rec.get("naver_industry") or "").strip()
+        str(tax_rec.get("primary_path") or "").strip()
+        or str(tax_rec.get("krics_industry_group") or "").strip()
+        or str(tax_rec.get("naver_industry") or "").strip()
         or str(ticker_meta.get("official_sector") or "").strip()
-        or str(tax_rec.get("wics_industry_group") or "").strip()
         or fallback_sector.strip()
     )
     raw_themes: list[str] = list(
@@ -460,7 +461,9 @@ def classify_ticker_theme(
         )
 
     if tax_rec.get("has_manual_override") and tax_rec.get("primary_tag"):
-        override_theme = str(tax_rec["primary_tag"]).lstrip("#").strip()
+        p_clean = str(tax_rec["primary_tag"]).lstrip("#").strip()
+        c_tags = [str(t).lstrip("#").strip() for t in (tax_rec.get("cross_tags") or [])[:2]]
+        override_theme = f"{p_clean} · {'/'.join(c_tags)}" if c_tags else p_clean
         if override_theme:
             return TickerThemeClassification(
                 official_sector=official_sector,
@@ -470,8 +473,9 @@ def classify_ticker_theme(
             )
 
     # Priority 2: Ambiguous sector + surging stock -> driver_tag from news/disclosures
+    ambig_check_sector = str(tax_rec.get("naver_industry") or official_sector)
     driver_tag, driver_evidence = extract_driver_tag(
-        official_sector=official_sector,
+        official_sector=ambig_check_sector,
         change_pct=change_pct,
         rvol_20d=rvol_20d,
         rvol_projected=rvol_projected,
@@ -521,18 +525,15 @@ def classify_ticker_theme(
             belonging_themes=marked,
         )
 
-    # Priority 3.5: Use curated kr-stock-taxonomy primary_tag (e.g. #상법개정·밸류업 via low-PBR/ETF)
+    # Priority 3.5: Use KRICS v2.0 sub-category + cross-cutting tags from kr_taxonomy_master.json
     tax_primary = str(tax_rec.get("primary_tag") or "").lstrip("#").strip()
-    tax_sources = set(tax_rec.get("sources") or [])
-    if tax_primary and (
-        "KRX_FUNDAMENTAL_LOW_PBR" in tax_sources
-        or "ETF_PDF" in tax_sources
-        or "DART_LLM_AUDIT" in tax_sources
-    ):
+    tax_cross = [str(t).lstrip("#").strip() for t in (tax_rec.get("cross_tags") or [])[:2]]
+    if tax_primary:
+        krics_label = f"{tax_primary} · {'/'.join(tax_cross)}" if tax_cross else tax_primary
         return TickerThemeClassification(
             official_sector=official_sector,
-            primary_theme=tax_primary,
-            theme_source="active_theme",
+            primary_theme=krics_label,
+            theme_source="active_theme" if tax_cross else "official_sector",
             belonging_themes=scored_refs,
         )
 

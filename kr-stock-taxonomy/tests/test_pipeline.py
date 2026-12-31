@@ -1,4 +1,10 @@
-"""Unit tests for kr-stock-taxonomy: merge priority, manual override preservation, normalization, and drop validation."""
+"""Unit tests for KRICS v2.0.0 kr-stock-taxonomy:
+- Clean-slate KRICS 9x24 + sub-category classification
+- 8 Cross-Cutting / Policy / Global Theme tag evaluation
+- Document benchmark stock accuracy (all 6 tagging guide examples + 조광피혁)
+- Non-destructive manual override priority & preservation
+- Validator drop guard & artifact export
+"""
 
 from __future__ import annotations
 
@@ -19,90 +25,129 @@ from src.validator import validate_master_taxonomy
 TAXONOMY_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_alias_normalization_and_noise_filtering() -> None:
+def test_krics_canonical_tag_validation() -> None:
     rules = load_taxonomy_rules(TAXONOMY_ROOT / "config" / "tag_taxonomy.yaml")
 
-    assert normalize_single_tag("HBM(고대역폭메모리)", rules) == "#AI반도체"
-    assert normalize_single_tag("스페이스X(SpaceX)", rules) == "#방산·우주항공"
-    assert normalize_single_tag("피지컬 AI/휴머노이드 로봇", rules) == "#휴머노이드·로봇"
-    # 지주사 / 저PBR / 밸류업 / 고배당 -> #상법개정·밸류업
-    assert normalize_single_tag("지주사", rules) == "#상법개정·밸류업"
-    assert normalize_single_tag("저PBR", rules) == "#상법개정·밸류업"
-    assert normalize_single_tag("고배당", rules) == "#상법개정·밸류업"
-    assert normalize_single_tag("밸류업(25년 기업가치 제고계획 발표)", rules) == "#상법개정·밸류업"
-    assert normalize_single_tag("은행", rules) == "#금융·증권·보험"
-    # True noise tags must still be filtered out
-    assert normalize_single_tag("S7(삼성전자/SK하이닉스 등)", rules) is None
+    assert len(rules.krics_sectors) == 9
+    assert len(rules.krics_industry_groups) == 24
+    assert len(rules.cross_cutting_tags) == 8
+
+    assert normalize_single_tag("#반도체", rules) == "#반도체"
+    assert normalize_single_tag("반도체 소부장", rules) == "#반도체소부장"
+    assert normalize_single_tag("#AI_CapEx", rules) == "#AI_CapEx"
+    assert normalize_single_tag("#스페이스X", rules) == "#스페이스X"
+    # Legacy noisy / non-KRICS themes must NOT pass strict canonical validation
+    assert normalize_single_tag("여름", rules) is None
     assert normalize_single_tag("동전주", rules) is None
-    assert normalize_single_tag("창투사", rules) is None
+    assert normalize_single_tag("S7(삼성전자/SK하이닉스 등)", rules) is None
 
 
-def test_commercial_act_low_pbr_and_priority() -> None:
-    """Verify holding/financial/low-PBR stocks (e.g. 조광피혁) map to #상법개정·밸류업 cleanly."""
+def test_krics_document_six_benchmark_examples_and_chokwang() -> None:
+    """Verify all 6 tagging guide examples from the KRICS spec + 조광피혁."""
     rules = load_taxonomy_rules(TAXONOMY_ROOT / "config" / "tag_taxonomy.yaml")
+    overrides = load_manual_overrides(TAXONOMY_ROOT / "config" / "manual_overrides.yaml")
+
     universe = {
-        # 1) 조광피혁: 내구소비재와의류(껍데기 업종) + 초저PBR(0.43) + 흑자 -> 자동 #상법개정·밸류업 대표 태그
-        "004700": UniverseRecord(
-            code="004700",
-            name="조광피혁",
-            market="KOSPI",
-            wics_sector="경기관련소비재",
-            wics_industry_group="내구소비재와의류",
-            naver_industry="섬유,의류,신발,호화품",
-            market_cap_100m=4694.0,
-            pbr=0.43,
-            per=21.61,
-            div_yield=0.0,
+        "000660": UniverseRecord(
+            code="000660", name="SK하이닉스", market="KOSPI",
+            naver_industry="반도체와반도체장비", products="DRAM, NAND, HBM 메모리 반도체",
+            market_cap_100m=1500000.0, pbr=2.1, per=10.5,
         ),
-        # 2) 금융지주: 은행/지주 + 저PBR -> #상법개정·밸류업이 primary, #금융·증권·보험 함께 보유
+        "267260": UniverseRecord(
+            code="267260", name="HD현대일렉트릭", market="KOSPI",
+            naver_industry="전기장비", products="변압기, 고압차단기, 배전반",
+            market_cap_100m=130000.0, pbr=8.5, per=24.0,
+        ),
         "105560": UniverseRecord(
-            code="105560",
-            name="KB금융",
-            market="KOSPI",
-            wics_sector="금융",
-            wics_industry_group="은행",
-            naver_industry="은행",
-            market_cap_100m=350000.0,
-            pbr=0.62,
-            per=7.1,
-            div_yield=3.5,
+            code="105560", name="KB금융", market="KOSPI",
+            naver_industry="은행", products="금융지주회사",
+            market_cap_100m=350000.0, pbr=0.87, per=7.2, div_yield=3.6,
         ),
-        # 3) 일반 제조 성장주(예: 방산)가 코리아밸류업 ETF에 편입된 경우 -> 본업 #방산·우주항공이 primary, #상법개정·밸류업은 보조
+        "005380": UniverseRecord(
+            code="005380", name="현대차", market="KOSPI",
+            naver_industry="자동차", products="승용차, 상용차, 자동차부품",
+            market_cap_100m=500000.0, pbr=0.58, per=4.8, div_yield=4.9,
+        ),
         "012450": UniverseRecord(
-            code="012450",
-            name="한화에어로스페이스",
-            market="KOSPI",
-            wics_sector="산업재",
-            wics_industry_group="자본재",
-            naver_industry="우주항공과국방",
-            market_cap_100m=180000.0,
-            pbr=3.8,
-            per=25.0,
-            div_yield=0.5,
+            code="012450", name="한화에어로스페이스", market="KOSPI",
+            naver_industry="우주항공과국방", products="항공기엔진, 특수방산장비, 우주발사체",
+            market_cap_100m=200000.0, pbr=3.9, per=22.0,
+        ),
+        "189300": UniverseRecord(
+            code="189300", name="인텔리안테크", market="KOSDAQ",
+            naver_industry="통신장비", products="위성통신 안테나",
+            market_cap_100m=6000.0, pbr=2.5, per=30.0,
+        ),
+        "004700": UniverseRecord(
+            code="004700", name="조광피혁", market="KOSPI",
+            naver_industry="섬유,의류,신발,호화품", products="피혁원단 제조",
+            market_cap_100m=4694.0, pbr=0.43, per=21.6,
+        ),
+        "277810": UniverseRecord(
+            code="277810", name="레인보우로보틱스", market="KOSDAQ",
+            naver_industry="기계", products="협동로봇, 모바일휴머노이드, 4족보행로봇",
+            market_cap_100m=50000.0, pbr=15.0, per=None,
         ),
     }
     layer2 = Layer2ThemeSignals(
         naver_themes_by_code={
+            "000660": ["HBM(고대역폭메모리)", "반도체 대표주(생산)"],
+            "267260": ["전력설비"],
+            "105560": ["은행", "지주사", "코리아 밸류업 지수(Korea Value-up Index)"],
+            "005380": ["자동차 대표주", "자율주행차"],
+            "012450": ["방위산업/전쟁 및 테러", "우주항공산업(누리호/인공위성 등)"],
+            "189300": ["우주항공산업(누리호/인공위성 등)", "스페이스X(SpaceX)"],
             "004700": [],
-            "105560": ["은행", "코리아 밸류업 지수(Korea Value-up Index)"],
-            "012450": ["방위산업/전쟁 및 테러", "코리아 밸류업 지수(Korea Value-up Index)"],
+            "277810": ["피지컬 AI/휴머노이드 로봇", "로봇(산업용/협동로봇 등)"],
         },
         etf_tags_by_code={
-            "105560": ["#상법개정·밸류업"],
-            "012450": ["#상법개정·밸류업", "#방산·우주항공"],
+            "000660": ["#AI_CapEx"],
+            "267260": ["#AI_CapEx"],
+            "012450": ["#방산"],
+            "277810": ["#피지컬AI"],
         },
     )
-    master = build_normalized_master(universe, layer2, Layer3AuditOutput(), rules, overrides={})
+    master = build_normalized_master(universe, layer2, Layer3AuditOutput(), rules, overrides)
 
-    assert master["004700"]["primary_tag"] == "#상법개정·밸류업"
-    assert "KRX_FUNDAMENTAL_LOW_PBR" in master["004700"]["sources"]
-    assert master["004700"]["pbr"] == 0.43
+    # 1. SK하이닉스
+    assert master["000660"]["primary_path"] == "정보기술(IT) > 반도체 및 디스플레이 > 반도체"
+    assert master["000660"]["primary_tag"] == "#반도체"
+    assert {"#AI_CapEx", "#데이터센터"} <= set(master["000660"]["cross_tags"])
 
-    assert master["105560"]["primary_tag"] == "#상법개정·밸류업"
-    assert "#금융·증권·보험" in master["105560"]["tags"]
+    # 2. HD현대일렉트릭
+    assert master["267260"]["primary_path"] == "산업재 > 배터리 및 전기 장비 > 전력기기"
+    assert master["267260"]["primary_tag"] == "#전력기기"
+    assert {"#AI_CapEx", "#데이터센터"} <= set(master["267260"]["cross_tags"])
 
-    assert master["012450"]["primary_tag"] == "#방산·우주항공"
-    assert "#상법개정·밸류업" in master["012450"]["tags"]
+    # 3. KB금융
+    assert master["105560"]["primary_path"] == "금융 및 부동산 > 금융"
+    assert master["105560"]["primary_tag"] == "#금융"
+    assert {"#지주사", "#상법개정"} <= set(master["105560"]["cross_tags"])
+
+    # 4. 현대차
+    assert master["005380"]["primary_path"] == "모빌리티 > 자동차 및 부품 > 자동차"
+    assert master["005380"]["primary_tag"] == "#자동차"
+    assert {"#피지컬AI", "#상법개정"} <= set(master["005380"]["cross_tags"])
+
+    # 5. 한화에어로스페이스
+    assert master["012450"]["primary_path"] == "산업재 > 자본재 > 방산"
+    assert master["012450"]["primary_tag"] == "#방산"
+    assert "#우주" in master["012450"]["cross_tags"]
+    assert "#방산" not in master["012450"]["cross_tags"]  # no duplication with primary_tag
+
+    # 6. 인텔리안테크
+    assert master["189300"]["primary_path"] == "정보기술(IT) > IT 하드웨어"
+    assert master["189300"]["primary_tag"] == "#IT하드웨어"
+    assert {"#우주", "#스페이스X"} <= set(master["189300"]["cross_tags"])
+
+    # 7. 조광피혁 (자유소비재 + 저PBR 상법개정)
+    assert master["004700"]["krics_sector"] == "소비재"
+    assert master["004700"]["krics_industry_group"] == "자유소비재"
+    assert "#상법개정" in master["004700"]["cross_tags"]
+
+    # 8. 레인보우로보틱스 (기계 -> 모빌리티 > 자동차 및 부품 > 피지컬 AI 승격)
+    assert master["277810"]["primary_path"] == "모빌리티 > 자동차 및 부품 > 피지컬 AI"
+    assert master["277810"]["primary_tag"] == "#피지컬AI"
 
 
 def test_manual_override_priority_and_preservation(tmp_path: Path) -> None:
@@ -112,18 +157,18 @@ def test_manual_override_priority_and_preservation(tmp_path: Path) -> None:
     original_yaml_text = (
         "overrides:\n"
         '  "027360":\n'
-        '    pin_primary_tag: "#방산·우주항공"\n'
+        '    override_krics_group: "금융"\n'
         "    add_tags:\n"
-        '      - "#방산·우주항공"\n'
-        '      - "#생성형AI·SW"\n'
+        '      - "#스페이스X"\n'
+        '      - "#우주"\n'
         "    remove_tags:\n"
-        '      - "#엔터·게임·콘텐츠"\n'
+        '      - "#상법개정"\n'
         '    note: "스페이스X 초기 지분 핵심주"\n'
         '  "999999":\n'
         '    lock_tags: true\n'
-        '    override_sector: "AI반도체"\n'
+        '    override_krics_sector: "정보기술(IT)"\n'
         "    add_tags:\n"
-        '      - "#AI반도체"\n'
+        '      - "#반도체"\n'
         '    note: "잠금 테스트"\n'
     )
     override_yaml.write_text(original_yaml_text, encoding="utf-8")
@@ -131,46 +176,28 @@ def test_manual_override_priority_and_preservation(tmp_path: Path) -> None:
 
     universe = {
         "027360": UniverseRecord(
-            code="027360",
-            name="아주IB투자",
-            market="KOSDAQ",
-            wics_sector="금융",
-            wics_industry_group="다각화된금융",
-            naver_industry="창업투자",
-            market_cap_100m=6100.0,
+            code="027360", name="아주IB투자", market="KOSDAQ",
+            naver_industry="창업투자", market_cap_100m=6100.0, pbr=0.9,
         ),
         "999999": UniverseRecord(
-            code="999999",
-            name="테스트잠금",
-            market="KOSPI",
-            wics_sector="기타",
-            wics_industry_group="기타",
-            market_cap_100m=1200.0,
+            code="999999", name="테스트잠금", market="KOSPI",
+            naver_industry="화학", market_cap_100m=1200.0,
         ),
     }
-    layer2 = Layer2ThemeSignals(
-        naver_themes_by_code={
-            "027360": ["창투사", "야놀자(Yanolja)"],
-            "999999": ["2차전지", "화장품"],
-        },
-        etf_tags_by_code={"027360": ["#밸류업·금융"]},
-    )
+    layer2 = Layer2ThemeSignals(naver_themes_by_code={"027360": ["창투사"], "999999": ["2차전지"]})
     master = build_normalized_master(universe, layer2, Layer3AuditOutput(), rules, overrides)
 
-    # 027360: pinned primary tag, removed #엔터·게임·콘텐츠 (mapped from 야놀자), kept note, flagged shell sector
     rec_ajou = master["027360"]
-    assert rec_ajou["primary_tag"] == "#방산·우주항공"
-    assert rec_ajou["tags"][0] == "#방산·우주항공"
-    assert "#생성형AI·SW" in rec_ajou["tags"]
-    assert "#엔터·게임·콘텐츠" not in rec_ajou["tags"]
-    assert rec_ajou["is_shell_sector"] is True
+    assert rec_ajou["krics_sector"] == "금융 및 부동산"
+    assert rec_ajou["primary_tag"] == "#금융"
+    assert "#스페이스X" in rec_ajou["cross_tags"]
+    assert "#상법개정" not in rec_ajou["tags"]
     assert rec_ajou["has_manual_override"] is True
     assert rec_ajou["manual_note"] == "스페이스X 초기 지분 핵심주"
 
-    # 999999: lock_tags=True discards auto tags (#2차전지·ESS, #K뷰티·화장품) & overrides sector
     rec_locked = master["999999"]
-    assert rec_locked["tags"] == ["#AI반도체"]
-    assert rec_locked["wics_sector"] == "AI반도체"
+    assert rec_locked["tags"] == ["#반도체"]
+    assert rec_locked["krics_sector"] == "정보기술(IT)"
 
     # Non-destructive check: manual_overrides.yaml file content untouched
     assert override_yaml.read_text(encoding="utf-8") == original_yaml_text
@@ -182,15 +209,19 @@ def test_validator_drop_guard_and_exporter(tmp_path: Path) -> None:
             "code": f"{i:06d}",
             "name": f"종목{i}",
             "market": "KOSPI",
-            "wics_sector": "IT",
-            "wics_industry_group": "반도체",
-            "primary_tag": "#AI반도체",
-            "tags": ["#AI반도체"],
+            "krics_sector": "정보기술(IT)",
+            "krics_industry_group": "반도체 및 디스플레이",
+            "krics_sub_category": "반도체",
+            "primary_path": "정보기술(IT) > 반도체 및 디스플레이 > 반도체",
+            "wics_sector": "정보기술(IT)",
+            "wics_industry_group": "반도체 및 디스플레이",
+            "primary_tag": "#반도체",
+            "cross_tags": ["#AI_CapEx"],
+            "tags": ["#반도체", "#AI_CapEx", "#반도체·디스플레이", "#IT"],
             "market_cap_100m": 1000.0,
         }
         for i in range(1, 21)
     }
-    # Simulate 25% sudden drop (20 -> 15) => validator must fail when allow_drop=False
     curr_dropped = {k: v for i, (k, v) in enumerate(prev_master.items()) if i < 15}
     bad_report = validate_master_taxonomy(
         curr_dropped,
@@ -202,16 +233,20 @@ def test_validator_drop_guard_and_exporter(tmp_path: Path) -> None:
     assert bad_report.ok is False
     assert any("Sudden universe drop" in e for e in bad_report.errors)
 
-    # Normal export & inverted index & changelog diff
     curr_ok = dict(prev_master)
     curr_ok["000021"] = {
         "code": "000021",
         "name": "신규상장주",
         "market": "KOSDAQ",
-        "wics_sector": "건강관리",
-        "wics_industry_group": "제약과생물공학",
-        "primary_tag": "#바이오·신약",
-        "tags": ["#바이오·신약"],
+        "krics_sector": "헬스케어",
+        "krics_industry_group": "제약 및 바이오",
+        "krics_sub_category": "바이오",
+        "primary_path": "헬스케어 > 제약 및 바이오 > 바이오",
+        "wics_sector": "헬스케어",
+        "wics_industry_group": "제약 및 바이오",
+        "primary_tag": "#바이오",
+        "cross_tags": [],
+        "tags": ["#바이오", "#제약·바이오", "#헬스케어"],
         "market_cap_100m": 3200.0,
     }
     ok_report = validate_master_taxonomy(
@@ -220,8 +255,9 @@ def test_validator_drop_guard_and_exporter(tmp_path: Path) -> None:
     assert ok_report.ok is True
 
     inv = build_tag_inverted_index(curr_ok)
-    assert inv["#바이오·신약"]["count"] == 1
-    assert inv["#AI반도체"]["count"] == 20
+    assert inv["#바이오"]["count"] == 1
+    assert inv["#반도체"]["count"] == 20
+    assert inv["#AI_CapEx"]["cross_count"] == 20
 
     diff = compute_diff_summary(prev_master, curr_ok)
     assert len(diff["added"]) == 1 and diff["added"][0]["code"] == "000021"

@@ -25,19 +25,23 @@ def _write_atomic(path: Path, text: str, encoding: str = "utf-8") -> None:
 
 
 def build_tag_inverted_index(master: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Build `#해시태그 -> { count, tickers: [{ code, name, market, market_cap_100m, is_primary }] }`."""
+    """Build `#해시태그 -> { count, primary_count, cross_count, ticker_codes, stocks }`."""
     buckets: dict[str, list[dict[str, Any]]] = {}
     for code, rec in master.items():
         primary = rec.get("primary_tag") or ""
+        cross_set = set(rec.get("cross_tags") or [])
         for tag in rec.get("tags") or []:
             buckets.setdefault(tag, []).append(
                 {
                     "code": code,
                     "name": rec["name"],
                     "market": rec["market"],
-                    "wics_sector": rec.get("wics_sector", ""),
+                    "krics_sector": rec.get("krics_sector") or rec.get("wics_sector", ""),
+                    "krics_industry_group": rec.get("krics_industry_group") or rec.get("wics_industry_group", ""),
+                    "krics_sub_category": rec.get("krics_sub_category", ""),
                     "market_cap_100m": rec.get("market_cap_100m", 0.0),
                     "is_primary": tag == primary,
+                    "is_cross": tag in cross_set,
                 }
             )
 
@@ -46,6 +50,8 @@ def build_tag_inverted_index(master: dict[str, dict[str, Any]]) -> dict[str, dic
         members.sort(key=lambda m: (m["is_primary"], m["market_cap_100m"]), reverse=True)
         index_out[tag] = {
             "count": len(members),
+            "primary_count": sum(1 for m in members if m["is_primary"]),
+            "cross_count": sum(1 for m in members if m["is_cross"]),
             "ticker_codes": [m["code"] for m in members],
             "stocks": members,
         }
@@ -80,13 +86,15 @@ def compute_diff_summary(
                     "removed_tags": sorted(old_tags - new_tags),
                 }
             )
-        if (old_rec.get("wics_industry_group") or "") != (new_rec.get("wics_industry_group") or ""):
+        old_sec = old_rec.get("primary_path") or old_rec.get("wics_industry_group") or ""
+        new_sec = new_rec.get("primary_path") or new_rec.get("wics_industry_group") or ""
+        if old_sec != new_sec:
             sector_changes.append(
                 {
                     "code": code,
                     "name": new_rec["name"],
-                    "from": old_rec.get("wics_industry_group") or "",
-                    "to": new_rec.get("wics_industry_group") or "",
+                    "from": old_sec,
+                    "to": new_sec,
                 }
             )
 
@@ -112,16 +120,23 @@ def export_all_artifacts(
     previous_master: dict[str, dict[str, Any]],
     layer3: Layer3AuditOutput,
     validation: ValidationReport,
-    taxonomy_version: str = "1.0.0",
+    taxonomy_version: str = "2.0.0",
 ) -> dict[str, Path]:
     """Write master JSON, inverted tag index JSON, UTF-8-SIG CSV, pending_review.md, and changelog.md."""
     now_iso = dt.datetime.now(tz=KST).isoformat(timespec="seconds")
     now_date = now_iso[:10]
 
+    # Sector counts summary
+    sector_counts: dict[str, int] = {}
+    for rec in master.values():
+        sec = rec.get("krics_sector") or rec.get("wics_sector") or "미분류"
+        sector_counts[sec] = sector_counts.get(sec, 0) + 1
+
     # 1. `kr_taxonomy_master.json`
     master_doc = {
         "meta": {
             "version": taxonomy_version,
+            "taxonomy_standard": "KRICS-9x24-SubSegmented",
             "generated_at": now_iso,
             "total_stocks": len(master),
             "kospi_count": sum(1 for r in master.values() if r["market"] == "KOSPI"),
@@ -129,6 +144,7 @@ def export_all_artifacts(
             "manual_override_count": sum(1 for r in master.values() if r.get("has_manual_override")),
             "missing_sector_ratio": validation.missing_sector_ratio,
             "untagged_ratio": validation.untagged_ratio,
+            "krics_sector_counts": dict(sorted(sector_counts.items(), key=lambda kv: -kv[1])),
         },
         "stocks": master,
     }
@@ -139,6 +155,8 @@ def export_all_artifacts(
     tag_index = build_tag_inverted_index(master)
     tag_index_doc = {
         "meta": {
+            "version": taxonomy_version,
+            "taxonomy_standard": "KRICS-9x24-SubSegmented",
             "generated_at": now_iso,
             "total_tags": len(tag_index),
             "total_stocks": len(master),
@@ -159,13 +177,13 @@ def export_all_artifacts(
                 "종목코드",
                 "종목명",
                 "시장",
-                "WICS_섹터",
-                "WICS_산업군",
-                "네이버_업종",
-                "껍데기업종여부",
+                "KRICS_섹터",
+                "KRICS_산업그룹",
+                "세분화_하위분류",
+                "Primary_경로",
                 "대표_해시태그",
+                "교차_해시태그",
                 "전체_해시태그",
-                "ETF_역매핑출처",
                 "시가총액(억)",
                 "PBR",
                 "PER",
@@ -183,13 +201,13 @@ def export_all_artifacts(
                     code,
                     rec["name"],
                     rec["market"],
-                    rec.get("wics_sector", ""),
-                    rec.get("wics_industry_group", ""),
-                    rec.get("naver_industry", ""),
-                    "Y" if rec.get("is_shell_sector") else "N",
+                    rec.get("krics_sector") or rec.get("wics_sector", ""),
+                    rec.get("krics_industry_group") or rec.get("wics_industry_group", ""),
+                    rec.get("krics_sub_category", ""),
+                    rec.get("primary_path", ""),
                     rec.get("primary_tag", ""),
+                    " ".join(rec.get("cross_tags") or []),
                     " ".join(rec.get("tags") or []),
-                    ", ".join(rec.get("etf_sources") or []),
                     rec.get("market_cap_100m", 0.0),
                     rec.get("pbr") if rec.get("pbr") is not None else "",
                     rec.get("per") if rec.get("per") is not None else "",
