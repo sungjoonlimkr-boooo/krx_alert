@@ -3,7 +3,7 @@
 # 한국거래소(KRX) KRICS(9개 섹터 · 24개 산업그룹)를 Primary 계층 뼈대로 삼고,
 # 세분화 하위 분류 + 8개 교차·정책·글로벌 테마 태그로 전 종목을 클린 재평가합니다.
 
-version: "2.3.0"
+version: "2.4.0"
 taxonomy_standard: "KRICS-9x24-SubSegmented"
 
 # ============================================================================
@@ -190,6 +190,39 @@ cross_cutting_tags:
   "#원전":
     category: "Energy / Nuclear & SMR"
     description: "대형 원전·SMR(소형모듈원전)·원전 설계/정비/시공·원전 기자재·원전 해체 밸류체인"
+  "#반도체전공정":
+    category: "Semiconductor / Stage"
+    description: "웨이퍼 위 회로 형성 공정 (증착·식각·노광·세정·CMP·열처리·소재/가스/부품)"
+  "#반도체후공정":
+    category: "Semiconductor / Stage"
+    description: "OSAT·패키징·본딩·테스트·기판·리드프레임 등 웨이퍼 가공 이후 공정"
+  "#반도체장비":
+    category: "Semiconductor / Type"
+    description: "반도체 전공정·후공정 제조, 검사, 테스트, 환경(스크러버/칠러) 장비"
+  "#반도체소재":
+    category: "Semiconductor / Type"
+    description: "특수가스·전구체·포토레지스트·블랭크마스크·펠리클·식각액·세정액·슬러리·웨이퍼"
+  "#반도체부품":
+    category: "Semiconductor / Type"
+    description: "쿼츠·실리콘/SiC링·세라믹·전극·소켓·프로브카드·리드프레임·기판·코팅부품"
+  "#증착":
+    category: "Semiconductor / Process"
+    description: "CVD·ALD·PVD·PECVD·LP-CVD 증착 장비·전구체·열처리(어닐링)"
+  "#식각":
+    category: "Semiconductor / Process"
+    description: "건식/습식 식각 장비·드라이스트립·Si/SiC링·전극·쿼츠·식각액/가스"
+  "#노광":
+    category: "Semiconductor / Process"
+    description: "EUV·ArF·KrF 노광 소재·포토레지스트(PR)·블랭크마스크·펠리클·감광액"
+  "#세정":
+    category: "Semiconductor / Process"
+    description: "드라이/습식 세정 장비·세정액/케미컬·부품 세정/코팅·스크러버·칠러·CMP"
+  "#패키징·본딩":
+    category: "Semiconductor / Process"
+    description: "TC본더·하이브리드본딩·OSAT 패키징·디스펜서·솔더볼·리플로우·레이저·패키지기판"
+  "#테스트·검사":
+    category: "Semiconductor / Process"
+    description: "웨이퍼/패키지 테스터·테스트핸들러·테스트소켓·프로브카드·광학/외관/원자현미경 검사"
 
 # ============================================================================
 # 5. 네이버 79개 공식 업종 -> KRICS 24개 산업그룹 1차 베이스 매핑

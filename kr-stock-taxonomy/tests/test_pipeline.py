@@ -30,7 +30,7 @@ def test_krics_canonical_tag_validation() -> None:
 
     assert len(rules.krics_sectors) == 9
     assert len(rules.krics_industry_groups) == 24
-    assert len(rules.cross_cutting_tags) == 15
+    assert len(rules.cross_cutting_tags) == 26
 
     assert normalize_single_tag("#반도체", rules) == "#반도체"
     assert normalize_single_tag("반도체 소부장", rules) == "#반도체소부장"
@@ -43,6 +43,14 @@ def test_krics_canonical_tag_validation() -> None:
     assert normalize_single_tag("#한한령해제", rules) == "#한한령해제"
     assert normalize_single_tag("#조선기자재", rules) == "#조선기자재"
     assert normalize_single_tag("#원전", rules) == "#원전"
+    assert normalize_single_tag("#반도체전공정", rules) == "#반도체전공정"
+    assert normalize_single_tag("#반도체후공정", rules) == "#반도체후공정"
+    assert normalize_single_tag("#증착", rules) == "#증착"
+    assert normalize_single_tag("#식각", rules) == "#식각"
+    assert normalize_single_tag("#노광", rules) == "#노광"
+    assert normalize_single_tag("#세정", rules) == "#세정"
+    assert normalize_single_tag("#패키징·본딩", rules) == "#패키징·본딩"
+    assert normalize_single_tag("#테스트·검사", rules) == "#테스트·검사"
     # Legacy noisy / non-KRICS themes must NOT pass strict canonical validation
     assert normalize_single_tag("여름", rules) is None
     assert normalize_single_tag("동전주", rules) is None
