@@ -48,6 +48,8 @@ KEYWORD_TO_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(한한령|단체관광|면세점|중국\s*공연|판호)", re.IGNORECASE), "#한한령해제"),
     (re.compile(r"(선박용?\s*엔진|조선기자재|선박\s*블록|보냉재|관이음쇠|피팅|선박\s*부품)", re.IGNORECASE), "#조선기자재"),
     (re.compile(r"(원전|원자력|SMR|소형모듈원전|핵연료|원전\s*해체)", re.IGNORECASE), "#원전"),
+    (re.compile(r"(비임상|영장류|실험동물|세포\s*전처리|라이브셀|홀로토모그래피|단백질.*분석|CRO)", re.IGNORECASE), "#바이오실험"),
+    (re.compile(r"(오가노이드|미니\s*장기|3D\s*바이오프린팅|동물실험\s*대체|NAMs)", re.IGNORECASE), "#오가노이드"),
 )
 
 

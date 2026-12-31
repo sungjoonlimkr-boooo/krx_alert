@@ -1,9 +1,9 @@
 {
   "meta": {
-    "version": "2.5.0",
+    "version": "2.6.0",
     "taxonomy_standard": "KRICS-9x24-SubSegmented",
-    "generated_at": "2026-12-31T21:20:50+09:00",
-    "total_tags": 72,
+    "generated_at": "2026-12-31T21:24:48+09:00",
+    "total_tags": 74,
     "total_stocks": 2573
   },
   "tags": {
@@ -99388,6 +99388,231 @@
         }
       ]
     },
+    "#바이오실험": {
+      "count": 18,
+      "primary_count": 0,
+      "cross_count": 18,
+      "ticker_codes": [
+        "445680",
+        "468530",
+        "127120",
+        "475960",
+        "494120",
+        "394800",
+        "038290",
+        "950200",
+        "245620",
+        "223250",
+        "086040",
+        "166480",
+        "278650",
+        "002630",
+        "068330",
+        "383930",
+        "373110",
+        "305090"
+      ],
+      "stocks": [
+        {
+          "code": "445680",
+          "name": "큐리옥스바이오시스템즈",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 13450.9,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "468530",
+          "name": "프로티나",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 12260.1,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "127120",
+          "name": "제이에스링크",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 9388.5,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "475960",
+          "name": "토모큐브",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 6286.6,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "494120",
+          "name": "큐리오시스",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 4730.5,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "394800",
+          "name": "쓰리빌리언",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 3752.9,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "038290",
+          "name": "마크로젠",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 2943.4,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "950200",
+          "name": "소마젠",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 1681.2,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "245620",
+          "name": "EDGC",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 1671.2,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "223250",
+          "name": "드림씨아이에스",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "제약",
+          "market_cap_100m": 1473.6,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "086040",
+          "name": "바이오톡스텍",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 957.5,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "166480",
+          "name": "코아스템켐온",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 734.4,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "278650",
+          "name": "HLB바이오스텝",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 601.4,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "002630",
+          "name": "오리엔트바이오",
+          "market": "KOSPI",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 506.1,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "068330",
+          "name": "일신바이오",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 499.6,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "383930",
+          "name": "디티앤씨알오",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 213.8,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "373110",
+          "name": "엑셀세라퓨틱스",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 106.0,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "305090",
+          "name": "마이크로디지탈",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 101.7,
+          "is_primary": false,
+          "is_cross": true
+        }
+      ]
+    },
     "#반도체소재": {
       "count": 18,
       "primary_count": 0,
@@ -100754,6 +100979,147 @@
           "krics_industry_group": "반도체 및 디스플레이",
           "krics_sub_category": "반도체 소부장",
           "market_cap_100m": 1137.5,
+          "is_primary": false,
+          "is_cross": true
+        }
+      ]
+    },
+    "#오가노이드": {
+      "count": 11,
+      "primary_count": 0,
+      "cross_count": 11,
+      "ticker_codes": [
+        "207940",
+        "001060",
+        "475960",
+        "376900",
+        "217730",
+        "498150",
+        "223250",
+        "086820",
+        "246710",
+        "476040",
+        "068330"
+      ],
+      "stocks": [
+        {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "market": "KOSPI",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 772604.7,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "001060",
+          "name": "JW중외제약",
+          "market": "KOSPI",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "제약",
+          "market_cap_100m": 6452.7,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "475960",
+          "name": "토모큐브",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 6286.6,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "376900",
+          "name": "로킷헬스케어",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 4775.7,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "217730",
+          "name": "강스템바이오텍",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 2055.1,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "498150",
+          "name": "엠비디",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 1478.7,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "223250",
+          "name": "드림씨아이에스",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "제약",
+          "market_cap_100m": 1473.6,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "086820",
+          "name": "바이오솔루션",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 1322.1,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "246710",
+          "name": "티앤알바이오팹",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 919.9,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "476040",
+          "name": "오가노이드사이언스",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "제약 및 바이오",
+          "krics_sub_category": "바이오",
+          "market_cap_100m": 846.9,
+          "is_primary": false,
+          "is_cross": true
+        },
+        {
+          "code": "068330",
+          "name": "일신바이오",
+          "market": "KOSDAQ",
+          "krics_sector": "헬스케어",
+          "krics_industry_group": "헬스케어 제품 및 서비스",
+          "krics_sub_category": "헬스케어 제품 및 서비스",
+          "market_cap_100m": 499.6,
           "is_primary": false,
           "is_cross": true
         }

@@ -3,7 +3,7 @@
 # 한국거래소(KRX) KRICS(9개 섹터 · 24개 산업그룹)를 Primary 계층 뼈대로 삼고,
 # 세분화 하위 분류 + 8개 교차·정책·글로벌 테마 태그로 전 종목을 클린 재평가합니다.
 
-version: "2.5.0"
+version: "2.6.0"
 taxonomy_standard: "KRICS-9x24-SubSegmented"
 
 # ============================================================================
@@ -229,6 +229,12 @@ cross_cutting_tags:
   "#태양광":
     category: "Energy / Solar Cross-Industry"
     description: "태양전지·태양광 모듈·폴리실리콘 및 태양광 제조·검사 장비 (교차 산업 제품 기준)"
+  "#바이오실험":
+    category: "Healthcare / Bio Lab & CRO"
+    description: "바이오 연구·분석 자동화 장비(세포전처리·라이브셀·단백질분석), 실험동물/영장류(원숭이), 비임상 CRO"
+  "#오가노이드":
+    category: "Healthcare / Organoid & NAMs"
+    description: "오가노이드(미니 장기)·3D 바이오프린팅·동물실험 대체(NAMs) 및 오가노이드 이미징/평가 플랫폼"
 
 # ============================================================================
 # 5. 네이버 79개 공식 업종 -> KRICS 24개 산업그룹 1차 베이스 매핑
