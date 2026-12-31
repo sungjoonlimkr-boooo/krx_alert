@@ -1283,6 +1283,36 @@ def _evaluate_cross_cutting_tags(
             elif "반도체 재료/부품" in theme_set:
                 _add("#반도체부품")
 
+    # 17. 객관적 제품 기반 교차 태그 (#메모리 / #태양광 / #디스플레이)
+    #     ※ 온디바이스AI·시스템반도체 등 주관적 테마 묶음은 배제하고 실제 제품/장비 기준으로만 부여
+    MEMORY_EQUIP_ANCHORS = {
+        "005930", "000660",  # 삼성전자, SK하이닉스
+        "042700", "089030", "222800", "092870", "253590", "003160",  # 한미반도체, 테크윙, 심텍, 엑시콘, 네오셈, 디아이
+        "252990", "080580", "058470", "095340", "031980",            # 샘씨엔에스, 오킨스전자, 리노공업, ISC, 피에스케이홀딩스
+        "240810", "084370", "095610", "064760", "166090",            # 원익IPS, 유진테크, 테스, 티씨케이, 하나머티리얼즈
+    }
+    if (
+        code in MEMORY_EQUIP_ANCHORS
+        or (
+            krics_sub in ("반도체", "반도체 소부장")
+            and re.search(r"(메모리|DRAM|NAND|HBM|DDR|SSD|Memory)", prod, re.I) is not None
+        )
+    ):
+        _add("#메모리")
+
+    if (
+        re.search(r"(태양광|태양전지|솔라|Solar|폴리실리콘)", prod, re.I) is not None
+        or "태양광에너지" in theme_set
+        or code == "036930"  # 주성엔지니어링 (태양광 증착장비)
+    ):
+        _add("#태양광")
+
+    if (
+        krics_sub == "반도체 소부장"
+        and re.search(r"(디스플레이|OLED|LCD|FPD|AMOLED|TFT)", prod, re.I) is not None
+    ):
+        _add("#디스플레이")
+
     return cross
 
 

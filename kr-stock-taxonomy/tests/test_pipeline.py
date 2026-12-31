@@ -30,7 +30,7 @@ def test_krics_canonical_tag_validation() -> None:
 
     assert len(rules.krics_sectors) == 9
     assert len(rules.krics_industry_groups) == 24
-    assert len(rules.cross_cutting_tags) == 26
+    assert len(rules.cross_cutting_tags) == 28
 
     assert normalize_single_tag("#반도체", rules) == "#반도체"
     assert normalize_single_tag("반도체 소부장", rules) == "#반도체소부장"
@@ -51,6 +51,11 @@ def test_krics_canonical_tag_validation() -> None:
     assert normalize_single_tag("#세정", rules) == "#세정"
     assert normalize_single_tag("#패키징·본딩", rules) == "#패키징·본딩"
     assert normalize_single_tag("#테스트·검사", rules) == "#테스트·검사"
+    assert normalize_single_tag("#메모리", rules) == "#메모리"
+    assert normalize_single_tag("#태양광", rules) == "#태양광"
+    # Subjective thematic tags must NOT pass strict canonical validation
+    assert normalize_single_tag("온디바이스 AI", rules) is None
+    assert normalize_single_tag("시스템반도체", rules) is None
     # Legacy noisy / non-KRICS themes must NOT pass strict canonical validation
     assert normalize_single_tag("여름", rules) is None
     assert normalize_single_tag("동전주", rules) is None
