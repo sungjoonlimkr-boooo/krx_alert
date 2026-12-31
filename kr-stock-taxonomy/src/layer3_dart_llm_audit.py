@@ -46,6 +46,7 @@ KEYWORD_TO_TAG_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(희토류|희귀금속|영구자석|페라이트)", re.IGNORECASE), "#희토류"),
     (re.compile(r"(미중\s*갈등|수출통제|관세\s*부과|보복\s*관세)", re.IGNORECASE), "#미중갈등"),
     (re.compile(r"(한한령|단체관광|면세점|중국\s*공연|판호)", re.IGNORECASE), "#한한령해제"),
+    (re.compile(r"(선박용?\s*엔진|조선기자재|선박\s*블록|보냉재|관이음쇠|피팅|선박\s*부품)", re.IGNORECASE), "#조선기자재"),
 )
 
 
