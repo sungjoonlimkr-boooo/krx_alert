@@ -12,6 +12,7 @@ from src.analyzers.vcp_monitor import (
     POOL_FILENAME,
     analyze_vcp_monitor,
     backfill_quiet_pool_candidates,
+    compute_minervini_contractions,
     round_krx_tick,
     update_and_persist_notable_pool,
 )
@@ -466,3 +467,28 @@ def test_analyze_vcp_monitor_three_tracks_and_invalidation() -> None:
     assert section.pool_size == 4
     assert section.today_inflow_count == 1
     assert section.actionable_count >= 2
+
+
+def test_compute_minervini_contractions_4t() -> None:
+    """Synthetic 4-wave progressive VCP (-24% -> -14% -> -7% -> -3%) yields 4T."""
+    # Construct 4 alternating high/low waves with progressively tighter pullbacks
+    # Wave 1: 100 -> 76 (-24%), Wave 2: 98 -> 84.3 (-14%), Wave 3: 99 -> 92.1 (-7%), Wave 4: 100 -> 97 (-3%)
+    pts = [
+        # Uptrend into peak 100
+        80, 84, 88, 92, 96, 100,
+        # Wave 1 trough 76 -> rebound to 98
+        94, 88, 82, 76, 80, 86, 92, 98,
+        # Wave 2 trough 84.3 -> rebound to 99
+        95, 90, 86, 84.3, 88, 93, 96, 99,
+        # Wave 3 trough 92.1 -> rebound to 100
+        97, 94.5, 92.1, 94.5, 97, 99, 100,
+        # Wave 4 tight trough 97 -> pivot edge 99.5
+        99, 97, 98.2, 99.5,
+    ]
+    highs = np.array(pts, dtype=float)
+    lows = np.array(pts, dtype=float)
+    cnt, depths = compute_minervini_contractions(highs, lows)
+    assert cnt == 4
+    assert len(depths) == 4
+    assert depths[0] > depths[1] > depths[2] > depths[3]
+

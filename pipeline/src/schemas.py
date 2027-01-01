@@ -634,6 +634,8 @@ class VcpMonitorItem(StrictSchema):
     contraction_20d_pct: float | None = None
     contraction_10d_pct: float | None = None
     contraction_5d_pct: float | None = None
+    minervini_contractions: int = 0
+    minervini_depths_pct: list[float] = Field(default_factory=list)
     higher_lows: bool = False
     vdu_ratio: float | None = None
     latest_vol_ratio: float | None = None

@@ -448,6 +448,8 @@ export interface VcpMonitorItem {
   contraction_20d_pct: number | null;
   contraction_10d_pct: number | null;
   contraction_5d_pct: number | null;
+  minervini_contractions?: number;
+  minervini_depths_pct?: number[];
   higher_lows: boolean;
   vdu_ratio: number | null;
   latest_vol_ratio: number | null;

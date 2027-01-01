@@ -45,9 +45,9 @@ logger = logging.getLogger(__name__)
 
 POOL_FILENAME = "vcp_watchlist_pool.json"
 TRACK_LABELS: dict[VcpTrackType, str] = {
-    "TRACK_1_STAGE2": "T1 · Stage 2 정배열 수축",
-    "TRACK_2_MA_CONVERGENCE": "T2 · 바닥탈출·3선 수렴",
-    "TRACK_3_TIGHT_FLAG": "T3 · 급등 후 2~3일 플래그",
+    "TRACK_1_STAGE2": "트랙1 · Stage 2 정배열",
+    "TRACK_2_MA_CONVERGENCE": "트랙2 · 바닥·3선 수렴",
+    "TRACK_3_TIGHT_FLAG": "트랙3 · 2~3일 플래그",
 }
 FIT_ORDER: dict[VcpFitGrade, int] = {"강함": 3, "관찰 필요": 2, "형성 대기": 1}
 STAGE_ORDER: dict[VcpStageCategory, int] = {
@@ -106,6 +106,81 @@ def _depth_pct(highs: np.ndarray, lows: np.ndarray) -> float:
     if max_h <= 0:
         return 0.0
     return round(((max_h - min_l) / max_h) * 100.0, 2)
+
+
+def compute_minervini_contractions(
+    highs: np.ndarray, lows: np.ndarray, lookback: int = 90
+) -> tuple[int, list[float]]:
+    """Estimate Mark Minervini swing contraction count (1T~6T) and progressive depths (%)."""
+    n = min(len(highs), len(lows))
+    if n < 12:
+        return 0, []
+
+    win = min(lookback, n)
+    h = highs[-win:]
+    l = lows[-win:]
+    m = len(h)
+
+    # Locate base starting peak excluding the final 3 bars in case breakout just occurred
+    search_end = max(6, m - 3)
+    peak_idx = int(np.argmax(h[:search_end]))
+
+    extrema: list[tuple[str, int, float]] = [("H", peak_idx, float(h[peak_idx]))]
+    for i in range(peak_idx + 1, m):
+        r = 1 if i >= m - 4 else 2
+        lo_bound = max(peak_idx, i - r)
+        hi_bound = min(m, i + r + 1)
+        is_peak = float(h[i]) >= float(np.max(h[lo_bound:hi_bound]))
+        is_trough = float(l[i]) <= float(np.min(l[lo_bound:hi_bound]))
+
+        if is_peak and not is_trough:
+            if extrema[-1][0] == "H":
+                if float(h[i]) >= extrema[-1][2]:
+                    extrema[-1] = ("H", i, float(h[i]))
+            else:
+                extrema.append(("H", i, float(h[i])))
+        elif is_trough and not is_peak:
+            if extrema[-1][0] == "L":
+                if float(l[i]) <= extrema[-1][2]:
+                    extrema[-1] = ("L", i, float(l[i]))
+            else:
+                extrema.append(("L", i, float(l[i])))
+
+    # Capture active right-edge contraction if series ended on a high pivot
+    if extrema[-1][0] == "H" and extrema[-1][1] < m - 1:
+        tail_idx = extrema[-1][1] + 1
+        rel_min = int(np.argmin(l[tail_idx:]))
+        extrema.append(("L", tail_idx + rel_min, float(l[tail_idx + rel_min])))
+
+    waves: list[float] = []
+    for idx in range(len(extrema) - 1):
+        k1, _, v1 = extrema[idx]
+        k2, _, v2 = extrema[idx + 1]
+        if k1 == "H" and k2 == "L" and v1 > 0 and v1 >= v2:
+            d = round(((v1 - v2) / v1) * 100.0, 1)
+            is_last_pair = idx >= len(extrema) - 2
+            if d >= 1.0 or (is_last_pair and d >= 0.5):
+                waves.append(d)
+
+    if not waves:
+        fallback_d = round(_depth_pct(h[peak_idx:], l[peak_idx:]), 1)
+        return (1, [fallback_d]) if fallback_d >= 0.5 else (0, [])
+
+    # Extract longest progressive left-to-right tightening chain ending at latest wave
+    chain = [waves[-1]]
+    for prev_d in reversed(waves[:-1]):
+        if len(chain) >= 6:
+            break
+        if prev_d >= chain[0] * 0.92:
+            chain.insert(0, prev_d)
+        else:
+            break
+
+    # Require overall narrowing when counting >= 2 contractions
+    while len(chain) >= 2 and chain[0] <= chain[-1] * 1.05:
+        chain.pop(0)
+
+    return len(chain), chain
 
 
 def _load_or_seed_pool(output_dir: Path, trading_date: str) -> dict[str, VcpPoolEntry]:
@@ -508,6 +583,7 @@ def _evaluate_single_vcp_candidate(
     c20 = _depth_pct(highs[-20:], lows[-20:])
     c10 = _depth_pct(highs[-10:], lows[-10:])
     c5 = _depth_pct(highs[-5:], lows[-5:])
+    minervini_cnt, minervini_depths = compute_minervini_contractions(highs, lows)
 
     is_contracting = (c20 + 0.4 >= c10) and (c10 + 0.4 >= c5) and (c5 <= c20 * 0.84)
     higher_lows = float(np.min(lows[-5:])) > float(np.min(lows[-20:-5]))
@@ -772,6 +848,8 @@ def _evaluate_single_vcp_candidate(
         contraction_20d_pct=c20,
         contraction_10d_pct=c10,
         contraction_5d_pct=c5,
+        minervini_contractions=minervini_cnt,
+        minervini_depths_pct=minervini_depths,
         higher_lows=higher_lows,
         vdu_ratio=vdu_ratio,
         latest_vol_ratio=latest_vol_ratio,

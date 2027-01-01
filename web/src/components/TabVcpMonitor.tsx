@@ -94,6 +94,126 @@ function computeVolumeMa(
   return out;
 }
 
+const TRACK_DISPLAY_LABELS: Record<VcpTrackType, string> = {
+  TRACK_1_STAGE2: "트랙1 · Stage 2 정배열",
+  TRACK_2_MA_CONVERGENCE: "트랙2 · 바닥·3선 수렴",
+  TRACK_3_TIGHT_FLAG: "트랙3 · 2~3일 플래그",
+};
+
+const REASON_CODE_DESCRIPTIONS: Record<string, string> = {
+  CHASE_EXCEEDED: "현재가가 최악 추격가(+2%)를 초과하여 추격 매수 금지",
+  STOP_TOO_WIDE: "최악 진입가 기준 손절폭이 8% 상한을 초과함",
+  LOW_RR_RESISTANCE: "상단 저항선까지 손익비가 최소 2R 기준에 미달함",
+  EVENT_RISK_HOLD: "7일 이내 실적·주요 이벤트 예정으로 진입 보류",
+  FX_RATE_MISSING: "USD/KRW 환율 누락으로 원화 종목 통합 계산 보류",
+  HEAT_LIMIT_EXCEEDED: "포트폴리오 총 리스크(Heat 6%) 한도 초과",
+  SECTOR_CAP_EXCEEDED: "동일 섹터 비중 30% 상한 초과",
+  POSITION_CAP_EXCEEDED: "단일 종목 비중 10% 상한 초과",
+  RISK_BUDGET_INSUFFICIENT: "1R 리스크 예산 대비 주문 가능 수량이 0주",
+  INVALID_STOP_LEVEL: "손절가가 진입가 이상이거나 유효하지 않은 가격",
+  VCP_NOT_FORMED: "3트랙 VCP 수축·이평·거래량 패턴 조건 미달",
+  BELOW_PIVOT_WATCH: "현재가가 피벗 아래에 있어 베이스 형성 대기 중",
+  BELOW_PIVOT_FORMING: "현재가가 피벗 아래에서 베이스 수축 진행 중",
+  VDU_DEVELOPING: "거래량 건조(VDU ≤ 0.78x)가 아직 완성되지 않음",
+  TREND_BROKEN: "50일·20일 이동평균선 아래로 추세 이탈",
+  OVEREXTENDED_50DMA: "50일선 대비 이격이 과열(+24% 이상) 상태",
+  CROWDED_OVEREXTENDED_50DMA: "50일선 대비 단기 과열 이격 경고",
+  MOMENTUM_CRASH_VOL_SPIKE: "최근 변동성 급등으로 모멘텀 급락 위험 감지",
+  DATA_MISSING: "일봉 OHLCV 가격 데이터 누락",
+  INSUFFICIENT_HISTORY: "모멘텀·패턴 판별에 필요한 일봉 기간 부족",
+  ILLIQUID_TICKER: "평균 거래대금이 최소 유동성 기준 미달",
+  NEGATIVE_TSMOM: "시계열 모멘텀(TSMOM)이 음수 구간",
+  MOMENTUM_RANK_LOW: "워치리스트 횡단면 모멘텀 순위(상위 40%) 미달",
+};
+
+function computeMinerviniContractions(
+  bars: OhlcvBar[],
+  lookback = 90
+): { count: number; depths: number[] } {
+  const n = bars.length;
+  if (n < 12) return { count: 0, depths: [] };
+  const slice = bars.slice(-Math.min(lookback, n));
+  const m = slice.length;
+  const searchEnd = Math.max(6, m - 3);
+  let peakIdx = 0;
+  for (let i = 1; i < searchEnd; i++) {
+    if (slice[i].high > slice[peakIdx].high) peakIdx = i;
+  }
+
+  const extrema: { kind: "H" | "L"; idx: number; val: number }[] = [
+    { kind: "H", idx: peakIdx, val: slice[peakIdx].high },
+  ];
+
+  for (let i = peakIdx + 1; i < m; i++) {
+    const r = i >= m - 4 ? 1 : 2;
+    const lo = Math.max(peakIdx, i - r);
+    const hi = Math.min(m, i + r + 1);
+    let maxH = -Infinity;
+    let minL = Infinity;
+    for (let j = lo; j < hi; j++) {
+      if (slice[j].high > maxH) maxH = slice[j].high;
+      if (slice[j].low < minL) minL = slice[j].low;
+    }
+    const isPeak = slice[i].high >= maxH;
+    const isTrough = slice[i].low <= minL;
+    const last = extrema[extrema.length - 1];
+    if (isPeak && !isTrough) {
+      if (last.kind === "H") {
+        if (slice[i].high >= last.val) extrema[extrema.length - 1] = { kind: "H", idx: i, val: slice[i].high };
+      } else {
+        extrema.push({ kind: "H", idx: i, val: slice[i].high });
+      }
+    } else if (isTrough && !isPeak) {
+      if (last.kind === "L") {
+        if (slice[i].low <= last.val) extrema[extrema.length - 1] = { kind: "L", idx: i, val: slice[i].low };
+      } else {
+        extrema.push({ kind: "L", idx: i, val: slice[i].low });
+      }
+    }
+  }
+
+  const tailLast = extrema[extrema.length - 1];
+  if (tailLast.kind === "H" && tailLast.idx < m - 1) {
+    let minIdx = tailLast.idx + 1;
+    for (let j = tailLast.idx + 2; j < m; j++) {
+      if (slice[j].low < slice[minIdx].low) minIdx = j;
+    }
+    extrema.push({ kind: "L", idx: minIdx, val: slice[minIdx].low });
+  }
+
+  const waves: number[] = [];
+  for (let i = 0; i < extrema.length - 1; i++) {
+    const a = extrema[i];
+    const b = extrema[i + 1];
+    if (a.kind === "H" && b.kind === "L" && a.val > 0 && a.val >= b.val) {
+      const d = Math.round(((a.val - b.val) / a.val) * 1000) / 10;
+      const isLastPair = i >= extrema.length - 2;
+      if (d >= 1.0 || (isLastPair && d >= 0.5)) waves.push(d);
+    }
+  }
+
+  if (waves.length === 0) {
+    const sub = slice.slice(peakIdx);
+    const maxH = Math.max(...sub.map((b) => b.high));
+    const minL = Math.min(...sub.map((b) => b.low));
+    const fb = maxH > 0 ? Math.round(((maxH - minL) / maxH) * 1000) / 10 : 0;
+    return fb >= 0.5 ? { count: 1, depths: [fb] } : { count: 0, depths: [] };
+  }
+
+  const chain: number[] = [waves[waves.length - 1]];
+  for (let i = waves.length - 2; i >= 0 && chain.length < 6; i--) {
+    if (waves[i] >= chain[0] * 0.92) {
+      chain.unshift(waves[i]);
+    } else {
+      break;
+    }
+  }
+  while (chain.length >= 2 && chain[0] <= chain[chain.length - 1] * 1.05) {
+    chain.shift();
+  }
+  return { count: chain.length, depths: chain };
+}
+
 /**
  * Client-side fallback derivation for historical snapshots saved before `vcp_monitor` was added.
  */
@@ -265,11 +385,7 @@ function deriveLegacyVcpSection(snapshot: MarketSnapshot): VcpMonitorSection {
       stage = "REVALIDATION";
     }
 
-    const trackLabels: Record<VcpTrackType, string> = {
-      TRACK_1_STAGE2: "T1 · Stage 2 정배열 수축",
-      TRACK_2_MA_CONVERGENCE: "T2 · 바닥탈출·3선 수렴",
-      TRACK_3_TIGHT_FLAG: "T3 · 급등 후 2~3일 플래그",
-    };
+    const minervini = computeMinerviniContractions(bars);
 
     items.push({
       code: detail.code,
@@ -289,7 +405,7 @@ function deriveLegacyVcpSection(snapshot: MarketSnapshot): VcpMonitorSection {
       peak_trading_value_100m: peakTv,
       peak_volume_surge_pct: peakVs,
       track,
-      track_label: trackLabels[track],
+      track_label: TRACK_DISPLAY_LABELS[track],
       fit_grade: fit,
       stage,
       vcp_score:
@@ -306,6 +422,8 @@ function deriveLegacyVcpSection(snapshot: MarketSnapshot): VcpMonitorSection {
       contraction_20d_pct: c20,
       contraction_10d_pct: c10,
       contraction_5d_pct: c5,
+      minervini_contractions: minervini.count,
+      minervini_depths_pct: minervini.depths,
       higher_lows: hl,
       vdu_ratio: vdu,
       latest_vol_ratio: latestVolRatio,
@@ -345,22 +463,22 @@ function stageBadgeMeta(stage: VcpStageCategory): { label: string; cls: string }
   switch (stage) {
     case "ACTIONABLE":
       return {
-        label: "돌파 임박 (Actionable)",
+        label: "Actionable Orders",
         cls: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
       };
     case "REVALIDATION":
       return {
-        label: "장중 재검증 (Reval)",
+        label: "Revalidation",
         cls: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
       };
     case "FORMING":
       return {
-        label: "수축 진행중 (Forming)",
+        label: "Watchlist",
         cls: "bg-sky-500/15 text-sky-300 border border-sky-500/35",
       };
     default:
       return {
-        label: "추격초과·이탈",
+        label: "Rejected / Constrained",
         cls: "bg-rose-500/15 text-rose-300 border border-rose-500/35",
       };
   }
@@ -683,7 +801,7 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
 
         <div className="rounded-xl bg-[#111720] border border-[#1f2a38] p-3.5">
           <div className="text-[11px] font-semibold text-slate-400">
-            타점 진입 · 재검증 후보 (손절폭 ≤ 8%)
+            4단계 분류 현황 (손절폭 ≤ 8%)
           </div>
           <div className="tnum text-xl font-bold text-emerald-400 mt-1">
             Actionable {vcpData.actionable_count} · Reval {vcpData.revalidation_count}
@@ -703,13 +821,20 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
 
         <div className="rounded-xl bg-[#111720] border border-[#1f2a38] p-3.5">
           <div className="text-[11px] font-semibold text-slate-400">
-            VCP 베이스 형성 대기 (Forming Watch)
+            Watchlist · Rejected / Constrained
           </div>
           <div className="tnum text-xl font-bold text-sky-400 mt-1">
-            {vcpData.forming_count}종목
+            Watchlist {vcpData.forming_count} · Rejected{" "}
+            {Math.max(
+              0,
+              vcpData.items.length -
+                vcpData.actionable_count -
+                vcpData.revalidation_count -
+                vcpData.forming_count
+            )}
           </div>
           <div className="text-xs text-slate-400 mt-1">
-            급등/대량거래 이후 변동폭 축소 및 거래량 건조(VDU) 관찰 대상
+            수급 포착 후 변동폭 수축·거래량 건조(VDU) 대기 및 제약 이탈 종목
           </div>
         </div>
 
@@ -767,12 +892,12 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                 { id: "ALL", label: `전체 (${vcpData.items.length})` },
                 {
                   id: "CANDIDATES",
-                  label: `타점 후보 (${vcpData.actionable_count + vcpData.revalidation_count})`,
+                  label: `주문·재검증 후보 (${vcpData.actionable_count + vcpData.revalidation_count})`,
                 },
-                { id: "ACTIONABLE", label: `돌파 임박 (${vcpData.actionable_count})` },
-                { id: "REVALIDATION", label: `재검증 (${vcpData.revalidation_count})` },
-                { id: "FORMING", label: `수축 대기 (${vcpData.forming_count})` },
-                { id: "INVALIDATED", label: "추격초과·이탈" },
+                { id: "ACTIONABLE", label: `Actionable Orders (${vcpData.actionable_count})` },
+                { id: "REVALIDATION", label: `Revalidation (${vcpData.revalidation_count})` },
+                { id: "FORMING", label: `Watchlist (${vcpData.forming_count})` },
+                { id: "INVALIDATED", label: "Rejected / Constrained" },
               ] as const
             ).map((btn) => (
               <button
@@ -834,9 +959,9 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
             {(
               [
                 { id: "ALL", label: "전 트랙" },
-                { id: "TRACK_1_STAGE2", label: "T1 Stage 2" },
-                { id: "TRACK_2_MA_CONVERGENCE", label: "T2 바닥·3선수렴" },
-                { id: "TRACK_3_TIGHT_FLAG", label: "T3 급등후 2~3일플래그" },
+                { id: "TRACK_1_STAGE2", label: "트랙1 · Stage 2" },
+                { id: "TRACK_2_MA_CONVERGENCE", label: "트랙2 · 바닥·3선 수렴" },
+                { id: "TRACK_3_TIGHT_FLAG", label: "트랙3 · 2~3일 플래그" },
               ] as const
             ).map((btn) => (
               <button
@@ -857,7 +982,19 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
       </div>
 
       {/* Split Master-Detail Interactive Candlestick Chart & Order Worksheet */}
-      {activeItem && activeSizing && (
+      {activeItem && activeSizing && (() => {
+        const activeDetail = snapshot.stock_details[activeItem.code];
+        const activeMinervini =
+          activeItem.minervini_contractions && activeItem.minervini_contractions > 0
+            ? {
+                count: activeItem.minervini_contractions,
+                depths: activeItem.minervini_depths_pct ?? [],
+              }
+            : activeDetail?.ohlcv?.length
+              ? computeMinerviniContractions(activeDetail.ohlcv)
+              : { count: 0, depths: [] };
+
+        return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left 7 cols: Interactive TradingView Lightweight Chart */}
           <div className="lg:col-span-7 rounded-xl bg-[#111720] border border-[#1f2a38] p-4 space-y-3">
@@ -877,9 +1014,21 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                   >
                     {stageBadgeMeta(activeItem.stage).label}
                   </span>
+                  {activeMinervini.count > 0 && (
+                    <span
+                      title={`미네르비니 VCP 수축 ${activeMinervini.count}T${
+                        activeMinervini.depths.length
+                          ? ` (${activeMinervini.depths.map((d) => `-${d}%`).join(" → ")})`
+                          : ""
+                      }`}
+                      className="tnum text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40"
+                    >
+                      수축 {activeMinervini.count}T
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
-                  {activeItem.track_label} ({activeItem.fit_grade}) —{" "}
+                  {TRACK_DISPLAY_LABELS[activeItem.track]} ({activeItem.fit_grade}) —{" "}
                   {activeItem.summary_note}
                 </p>
               </div>
@@ -1018,7 +1167,7 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
             {/* 6-Cell Order Grid */}
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg bg-[#161e2a] border border-[#243244] p-2.5">
-                <div className="text-[10px] text-slate-400">현재가 / 피벗 저항</div>
+                <div className="text-[10px] text-slate-400">현재가 / 피벗가</div>
                 <div className="tnum text-sm font-bold text-slate-100 mt-0.5">
                   {formatPrice(activeItem.price)}원{" "}
                   <span className="text-xs text-sky-400">
@@ -1066,7 +1215,7 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
 
               <div className="rounded-lg bg-[#161e2a] border border-[#243244] p-2.5">
                 <div className="text-[10px] text-slate-400">
-                  권장 수량 / 매수 규모(상한 10%)
+                  권장 수량 / 포지션 규모(상한 10%)
                 </div>
                 <div className="tnum text-sm font-bold text-slate-100 mt-0.5">
                   {activeSizing.qty.toLocaleString()}주{" "}
@@ -1078,7 +1227,7 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
 
               <div className="rounded-lg bg-[#161e2a] border border-[#243244] p-2.5">
                 <div className="text-[10px] text-slate-400">
-                  1R 예상 손실 / Heat 기여
+                  1R 리스크 / Heat 기여
                 </div>
                 <div className="tnum text-sm font-bold text-amber-300 mt-0.5">
                   {activeSizing.riskManwon.toLocaleString()}만원{" "}
@@ -1091,6 +1240,19 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
 
             {/* Quantitative Diagnostics */}
             <div className="space-y-1.5 text-xs text-slate-300 border-t border-[#1f2a38] pt-2.5">
+              {activeMinervini.count > 0 && (
+                <div>
+                  <span className="text-slate-400 font-semibold">미네르비니 수축 횟수:</span>{" "}
+                  <span className="tnum inline-block text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 mr-1">
+                    {activeMinervini.count}T
+                  </span>
+                  {activeMinervini.depths.length > 0 && (
+                    <span className="tnum text-slate-300">
+                      ({activeMinervini.depths.map((d) => `-${d}%`).join(" → ")})
+                    </span>
+                  )}
+                </div>
+              )}
               <div>
                 <span className="text-slate-400 font-semibold">수축 깊이 (20→10→5D):</span>{" "}
                 <span className="tnum">
@@ -1114,10 +1276,19 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
               </div>
               {activeItem.reason_codes.length > 0 && (
                 <div>
-                  <span className="text-slate-400 font-semibold">체크/제약 코드:</span>{" "}
-                  <span className="tnum text-amber-300">
-                    {activeItem.reason_codes.join(", ")}
-                  </span>
+                  <div>
+                    <span className="text-slate-400 font-semibold">체크/제약 코드:</span>{" "}
+                    <span className="tnum text-amber-300">
+                      {activeItem.reason_codes.join(", ")}
+                    </span>
+                  </div>
+                  <div className="mt-1 space-y-0.5 text-[11px] font-normal text-slate-400 leading-relaxed">
+                    {activeItem.reason_codes.map((code) => (
+                      <div key={code}>
+                        {code}: {REASON_CODE_DESCRIPTIONS[code] ?? "추가 정량 제약 조건 확인 필요"}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
               <div className="text-[11px] text-slate-400 pt-1">
@@ -1126,7 +1297,8 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Full Responsive Table */}
       <div className="rounded-xl bg-[#111720] border border-[#1f2a38] overflow-hidden">
@@ -1158,10 +1330,10 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                   수급 포착 배경
                 </th>
                 <th scope="col" className="text-left px-3 py-2.5 font-semibold">
-                  트랙 · 부합도
+                  트랙 · 수축(T) · 부합도
                 </th>
                 <th scope="col" className="text-left px-3 py-2.5 font-semibold">
-                  4단계 상태
+                  4단계 분류
                 </th>
                 <th scope="col" className="text-right px-3 py-2.5 font-semibold">
                   현재가 (등락)
@@ -1178,8 +1350,8 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                 <th scope="col" className="text-right px-3 py-2.5 font-semibold">
                   권장수량 (1R)
                 </th>
-                <th scope="col" className="text-right px-3 py-2.5 font-semibold">
-                  수축(20→5D) · VDU
+                <th scope="col" className="text-left px-3 py-2.5 font-semibold">
+                  체크 / 제약 코드
                 </th>
                 <th scope="col" className="text-center px-3 py-2.5 font-semibold">
                   상세
@@ -1201,6 +1373,17 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                   const selected = activeItem?.code === item.code;
                   const sizing = calcOrderSizing(item);
                   const stg = stageBadgeMeta(item.stage);
+                  const rowDetail = snapshot.stock_details[item.code];
+                  const rowMinervini =
+                    item.minervini_contractions && item.minervini_contractions > 0
+                      ? {
+                          count: item.minervini_contractions,
+                          depths: item.minervini_depths_pct ?? [],
+                        }
+                      : rowDetail?.ohlcv?.length
+                        ? computeMinerviniContractions(rowDetail.ohlcv)
+                        : { count: 0, depths: [] };
+
                   return (
                     <tr
                       key={item.code}
@@ -1233,7 +1416,7 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                       </td>
 
                       <td className="px-3 py-2.5">
-                        <div className="flex flex-wrap gap-1 max-w-[230px]">
+                        <div className="flex flex-wrap gap-1 max-w-[210px]">
                           {item.source_badges.slice(0, 3).map((b) => (
                             <span
                               key={b}
@@ -1246,8 +1429,20 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                       </td>
 
                       <td className="px-3 py-2.5 whitespace-nowrap">
-                        <div className="text-slate-200 font-medium">
-                          {item.track_label}
+                        <div className="flex items-center gap-1.5 text-slate-200 font-medium">
+                          <span>{TRACK_DISPLAY_LABELS[item.track]}</span>
+                          {rowMinervini.count > 0 && (
+                            <span
+                              title={`미네르비니 VCP 수축 ${rowMinervini.count}T${
+                                rowMinervini.depths.length
+                                  ? ` (${rowMinervini.depths.map((d) => `-${d}%`).join(" → ")})`
+                                  : ""
+                              }`}
+                              className="tnum text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40"
+                            >
+                              {rowMinervini.count}T
+                            </span>
+                          )}
                         </div>
                         <div
                           className={`text-[11px] font-semibold ${
@@ -1258,7 +1453,8 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                                 : "text-slate-400"
                           }`}
                         >
-                          부합도: {item.fit_grade} ({item.vcp_score.toFixed(0)}점)
+                          부합도: {item.fit_grade} ({item.vcp_score.toFixed(0)}점) · VDU{" "}
+                          {item.vdu_ratio !== null ? `${item.vdu_ratio}x` : "-"}
                         </div>
                       </td>
 
@@ -1332,14 +1528,23 @@ export function TabVcpMonitor({ snapshot, onSelectStock }: TabVcpMonitorProps) {
                         )}
                       </td>
 
-                      <td className="px-3 py-2.5 text-right whitespace-nowrap tnum">
-                        <div className="text-slate-200">
-                          {item.contraction_20d_pct?.toFixed(1) ?? "-"}% →{" "}
-                          {item.contraction_5d_pct?.toFixed(1) ?? "-"}%
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          VDU {item.vdu_ratio !== null ? `${item.vdu_ratio}x` : "-"}
-                        </div>
+                      <td className="px-3 py-2.5 max-w-[260px]">
+                        {item.reason_codes.length > 0 ? (
+                          <div>
+                            <div className="tnum text-[11px] text-slate-300">
+                              {item.reason_codes.join(", ")}
+                            </div>
+                            <div className="text-[11px] font-normal text-slate-400 leading-snug mt-0.5 whitespace-normal">
+                              {item.reason_codes
+                                .map((c) => REASON_CODE_DESCRIPTIONS[c] ?? c)
+                                .join(" · ")}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">
+                            모든 정량 게이트 통과
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-3 py-2.5 text-center whitespace-nowrap">
