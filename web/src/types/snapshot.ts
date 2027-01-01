@@ -353,7 +353,7 @@ export interface OhlcvBar {
 export interface PriceLineSpec {
   price: number;
   label: string;
-  kind: "PIVOT" | "RESISTANCE" | "SUPPORT";
+  kind: "PIVOT" | "RESISTANCE" | "SUPPORT" | "STOP" | "TARGET";
 }
 
 export interface DailyVolHistoryPoint {
@@ -399,6 +399,75 @@ export interface StockDetailPayload extends StockEnrichmentFields {
   ai_briefing: string[] | null;
 }
 
+export type VcpTrackType =
+  | "TRACK_1_STAGE2"
+  | "TRACK_2_MA_CONVERGENCE"
+  | "TRACK_3_TIGHT_FLAG";
+export type VcpFitGrade = "강함" | "관찰 필요" | "형성 대기";
+export type VcpStageCategory =
+  | "ACTIONABLE"
+  | "REVALIDATION"
+  | "FORMING"
+  | "INVALIDATED";
+export type VcpSourceKind =
+  | "LEADING_SECTOR"
+  | "TRADING_VALUE"
+  | "VOLUME_SURGE"
+  | "SMART_MONEY";
+
+export interface VcpMonitorItem {
+  code: string;
+  name: string;
+  market: MarketType;
+  sector_name: string;
+  price: number;
+  change_pct: number;
+  trading_value_100m: number;
+  market_cap_100m: number;
+  first_detected_date: string;
+  last_signal_date: string;
+  tracked_days: number;
+  is_today_signal: boolean;
+  source_kinds: VcpSourceKind[];
+  source_badges: string[];
+  peak_trading_value_100m: number;
+  peak_volume_surge_pct: number;
+  track: VcpTrackType;
+  track_label: string;
+  fit_grade: VcpFitGrade;
+  stage: VcpStageCategory;
+  vcp_score: number;
+  pivot_price: number;
+  signal_entry: number;
+  worst_entry: number;
+  stop_price: number;
+  target_2r: number;
+  target_3r: number;
+  risk_pct_worst: number;
+  distance_to_pivot_pct: number;
+  contraction_20d_pct: number | null;
+  contraction_10d_pct: number | null;
+  contraction_5d_pct: number | null;
+  higher_lows: boolean;
+  vdu_ratio: number | null;
+  latest_vol_ratio: number | null;
+  rsi_14: number | null;
+  ma_spread_pct: number | null;
+  impulse_gain_10d_pct: number | null;
+  pause_range_3d_pct: number | null;
+  reason_codes: string[];
+  summary_note: string;
+}
+
+export interface VcpMonitorSection {
+  pool_size: number;
+  today_inflow_count: number;
+  actionable_count: number;
+  revalidation_count: number;
+  forming_count: number;
+  items: VcpMonitorItem[];
+}
+
 export interface MarketSnapshot {
   meta: SnapshotMeta;
   market_pulse: MarketPulse;
@@ -408,6 +477,7 @@ export interface MarketSnapshot {
   smart_money: SmartMoneySection;
   patterns: PatternSection;
   narrative: NarrativeSection;
+  vcp_monitor?: VcpMonitorSection;
   stock_details: Record<string, StockDetailPayload>;
 }
 

@@ -503,7 +503,7 @@ class PriceLineSpec(StrictSchema):
 
     price: float
     label: str
-    kind: Literal["PIVOT", "RESISTANCE", "SUPPORT"] = "PIVOT"
+    kind: Literal["PIVOT", "RESISTANCE", "SUPPORT", "STOP", "TARGET"] = "PIVOT"
 
 
 class DailyVolHistoryPoint(StrictSchema):
@@ -556,6 +556,107 @@ class StockDetailPayload(StockEnrichmentMixin):
 
 
 # ---------------------------------------------------------------------------
+# 8. Tab 5 — Notable Money-Flow VCP 3-Track Monitor & Trade Planner
+# ---------------------------------------------------------------------------
+
+VcpTrackType = Literal[
+    "TRACK_1_STAGE2",
+    "TRACK_2_MA_CONVERGENCE",
+    "TRACK_3_TIGHT_FLAG",
+]
+VcpFitGrade = Literal["강함", "관찰 필요", "형성 대기"]
+VcpStageCategory = Literal["ACTIONABLE", "REVALIDATION", "FORMING", "INVALIDATED"]
+VcpSourceKind = Literal[
+    "LEADING_SECTOR",
+    "TRADING_VALUE",
+    "VOLUME_SURGE",
+    "SMART_MONEY",
+]
+
+
+class VcpPoolEntry(StrictSchema):
+    """Persistent rolling watchlist entry collected from KRX money-flow surges."""
+
+    code: str
+    name: str
+    market: MarketType
+    sector_name: str = ""
+    themes: list[str] = Field(default_factory=list)
+    first_detected_date: str
+    last_signal_date: str
+    signal_days_count: int = 1
+    source_kinds: list[VcpSourceKind] = Field(default_factory=list)
+    source_badges: list[str] = Field(default_factory=list)
+    peak_trading_value_100m: float = 0.0
+    peak_volume_surge_pct: float = 0.0
+    trigger_price: float = 0.0
+
+
+class VcpPoolStore(StrictSchema):
+    """JSON document persisted at `web/public/data/vcp_watchlist_pool.json`."""
+
+    updated_at: str
+    entries: dict[str, VcpPoolEntry] = Field(default_factory=dict)
+
+
+class VcpMonitorItem(StrictSchema):
+    """Evaluated 3-Track VCP & KRX R/R Trade Plan for a tracked notable stock."""
+
+    code: str
+    name: str
+    market: MarketType
+    sector_name: str = ""
+    price: float
+    change_pct: float
+    trading_value_100m: float
+    market_cap_100m: float = 0.0
+    first_detected_date: str
+    last_signal_date: str
+    tracked_days: int = 1
+    is_today_signal: bool = True
+    source_kinds: list[VcpSourceKind] = Field(default_factory=list)
+    source_badges: list[str] = Field(default_factory=list)
+    peak_trading_value_100m: float = 0.0
+    peak_volume_surge_pct: float = 0.0
+    track: VcpTrackType
+    track_label: str
+    fit_grade: VcpFitGrade
+    stage: VcpStageCategory
+    vcp_score: float = Field(..., ge=0.0, le=100.0)
+    pivot_price: float
+    signal_entry: float
+    worst_entry: float
+    stop_price: float
+    target_2r: float
+    target_3r: float
+    risk_pct_worst: float
+    distance_to_pivot_pct: float
+    contraction_20d_pct: float | None = None
+    contraction_10d_pct: float | None = None
+    contraction_5d_pct: float | None = None
+    higher_lows: bool = False
+    vdu_ratio: float | None = None
+    latest_vol_ratio: float | None = None
+    rsi_14: float | None = None
+    ma_spread_pct: float | None = None
+    impulse_gain_10d_pct: float | None = None
+    pause_range_3d_pct: float | None = None
+    reason_codes: list[str] = Field(default_factory=list)
+    summary_note: str = ""
+
+
+class VcpMonitorSection(StrictSchema):
+    """Tab 5 payload monitoring VCP formation across notable money-flow stocks."""
+
+    pool_size: int = 0
+    today_inflow_count: int = 0
+    actionable_count: int = 0
+    revalidation_count: int = 0
+    forming_count: int = 0
+    items: list[VcpMonitorItem] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------------------
 # Root Snapshot Document & 20-Day Manifest
 # ---------------------------------------------------------------------------
 
@@ -571,6 +672,7 @@ class MarketSnapshot(StrictSchema):
     smart_money: SmartMoneySection
     patterns: PatternSection
     narrative: NarrativeSection
+    vcp_monitor: VcpMonitorSection = Field(default_factory=VcpMonitorSection)
     stock_details: dict[str, StockDetailPayload] = Field(default_factory=dict)
 
 

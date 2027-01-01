@@ -40,7 +40,16 @@ from src.analyzers.theme_classifier import (
     load_custom_theme_config,
     load_kr_taxonomy_master,
 )
-from src.analyzers.universe import UniverseFunnelOutput, build_two_stage_universe
+from src.analyzers.universe import (
+    CandidateStockBundle,
+    UniverseFunnelOutput,
+    build_two_stage_universe,
+)
+from src.analyzers.vcp_monitor import (
+    analyze_vcp_monitor,
+    backfill_quiet_pool_candidates,
+    update_and_persist_notable_pool,
+)
 from src.config import (
     KST,
     ORDERED_SLOTS,
@@ -60,6 +69,7 @@ from src.schemas import (
     NarrativeSection,
     OhlcvBar,
     PatternSection,
+    PriceLineSpec,
     RankedStockItem,
     SectionWarning,
     SmartMoneySection,
@@ -68,6 +78,7 @@ from src.schemas import (
     StockDetailPayload,
     StockEnrichmentMixin,
     ThemeFlowItem,
+    VcpMonitorSection,
 )
 from src.scrapers.build_theme_dict import load_theme_dictionary
 from src.utils.calendar_krx import is_krx_trading_day
@@ -704,6 +715,39 @@ def build_snapshot(
         prior_snapshots=prior_snaps,
     )
 
+    # 11.5. Notable Money-Flow Rolling Pool + 3-Track VCP Monitor
+    try:
+        vcp_pool = update_and_persist_notable_pool(
+            cfg.output_dir,
+            date_str,
+            funnel_out,
+            sector_res,
+            smart_money,
+            confluence_raw,
+        )
+        backfill_quiet_pool_candidates(
+            vcp_pool,
+            funnel_out,
+            data_provider,
+            ohlcv_bars=cfg.funnel.ohlcv_lookback_bars,
+        )
+        vcp_monitor = analyze_vcp_monitor(
+            vcp_pool,
+            funnel_out.candidates,
+            trading_date=date_str,
+            slot=resolved_slot,
+        )
+    except Exception as exc:
+        logger.exception("VCP monitor scan degraded: %s", exc)
+        warnings.append(
+            SectionWarning(
+                section="vcp_monitor",
+                provider="vcp_monitor_engine",
+                message=f"VCP monitor degraded: {exc}",
+            )
+        )
+        vcp_monitor = VcpMonitorSection()
+
     # 12. Slide-over Detail Drawer Bundles
     stock_details = _assemble_stock_details(
         funnel_out,
@@ -715,6 +759,13 @@ def build_snapshot(
         flow_metrics_by_code,
         drawer_bars=cfg.funnel.drawer_ohlcv_bars,
     )
+    for v_item in vcp_monitor.items:
+        det = stock_details.get(v_item.code)
+        if det and not det.price_lines:
+            det.price_lines = [
+                PriceLineSpec(price=v_item.pivot_price, label="VCP Pivot", kind="PIVOT"),
+                PriceLineSpec(price=v_item.stop_price, label="VCP Stop", kind="STOP"),
+            ]
 
     warnings.extend(data_provider.drain_warnings())
     warnings.extend(dart_provider.warnings)
@@ -744,6 +795,7 @@ def build_snapshot(
         smart_money=smart_money.model_copy(update={"items": sm_with_delta}),
         patterns=pattern_out.section,
         narrative=narrative_out.section,
+        vcp_monitor=vcp_monitor,
         stock_details=stock_details,
     )
 

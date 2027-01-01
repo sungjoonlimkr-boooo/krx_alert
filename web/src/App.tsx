@@ -3,6 +3,7 @@ import {
   BarChart2,
   Building2,
   Crosshair,
+  Layers,
   Newspaper,
   RefreshCw,
 } from "lucide-react";
@@ -23,16 +24,24 @@ import { TabMoneyFlow } from "./components/TabMoneyFlow";
 import { TabSmartMoney } from "./components/TabSmartMoney";
 import { TabPatterns } from "./components/TabPatterns";
 import { TabNarrative } from "./components/TabNarrative";
+import { TabVcpMonitor } from "./components/TabVcpMonitor";
 import { StockDetailDrawer } from "./components/StockDetailDrawer";
 
-type ActiveTabId = "money_flow" | "smart_money" | "patterns" | "narrative";
+type ActiveTabId =
+  | "money_flow"
+  | "smart_money"
+  | "patterns"
+  | "narrative"
+  | "vcp_monitor";
 
 export function App() {
   const [manifest, setManifest] = useState<SnapshotManifest | null>(null);
   const [snapshot, setSnapshot] = useState<MarketSnapshot | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedSlot, setSelectedSlot] = useState<SlotCode>("1600");
-  const [activeTab, setActiveTab] = useState<ActiveTabId>("money_flow");
+  const [activeTab, setActiveTab] = useState<ActiveTabId>(() =>
+    window.location.hash === "#vcp" ? "vcp_monitor" : "money_flow"
+  );
   const [selectedStockCode, setSelectedStockCode] = useState<string | null>(null);
   const [activeThemeFilter, setActiveThemeFilter] = useState<string | null>(null);
 
@@ -162,6 +171,14 @@ export function App() {
       badgeCount: snapshot.narrative.disclosures.filter((d) => d.tags.length > 0).length,
       icon: Newspaper,
     },
+    {
+      id: "vcp_monitor",
+      label: "수급주 VCP 트래커",
+      badgeCount:
+        snapshot.vcp_monitor?.items.length ??
+        Object.values(snapshot.stock_details).filter((d) => d.security_type === "STOCK").length,
+      icon: Layers,
+    },
   ];
 
   const activeStockDetail = selectedStockCode
@@ -224,6 +241,11 @@ export function App() {
                   aria-selected={selected}
                   onClick={(e) => {
                     setActiveTab(tab.id);
+                    history.replaceState(
+                      null,
+                      "",
+                      tab.id === "vcp_monitor" ? "#vcp" : window.location.pathname
+                    );
                     e.currentTarget.scrollIntoView({
                       block: "nearest",
                       inline: "nearest",
@@ -271,6 +293,12 @@ export function App() {
           {activeTab === "narrative" && (
             <TabNarrative
               data={snapshot.narrative}
+              onSelectStock={handleOpenStock}
+            />
+          )}
+          {activeTab === "vcp_monitor" && (
+            <TabVcpMonitor
+              snapshot={snapshot}
               onSelectStock={handleOpenStock}
             />
           )}
