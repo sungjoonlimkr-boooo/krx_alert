@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T20:23:52+09:00",
+  "updated_at": "2027-01-01T20:27:18+09:00",
   "latest_date": "2026-12-30",
   "latest_slot": "1600",
   "latest_path": "2026-12-30/1600.json",
@@ -32,7 +32,7 @@
           "slot": "1600",
           "label": "16:00",
           "is_market_close": true,
-          "generated_at": "2026-12-31T20:23:50+09:00",
+          "generated_at": "2027-01-01T20:27:16+09:00",
           "path": "2026-12-30/1600.json"
         }
       ]
